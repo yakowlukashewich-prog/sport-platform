@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Посещение ФОК · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Записать посещение</h1>
+    <p th:if="${notice}" th:text="${notice}" role="status"></p>
+    <form method="post" th:action="@{/staff/visits}">
+        <label>ФОК
+            <select name="facilityId" required>
+                <option th:each="facility : ${facilities}" th:value="${facility.id}" th:text="${facility.name}"></option>
+            </select>
+        </label>
+        <label>Почта посетителя <input name="email" type="email" maxlength="254" required></label>
+        <label>Дата посещения <input name="date" type="date" min="1900-01-01" th:max="${today}" th:value="${today}" required></label>
+        <button>Записать посещение</button>
+    </form>
+</main>
+</body>
+</html>

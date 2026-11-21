@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проведённые соревнования · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Проведённые соревнования</h1>
+    <p th:if="${notice}" th:text="${notice}" role="status"></p>
+    <nav><a th:href="@{/organizer/competitions/new}">Добавить соревнование</a></nav>
+    <p th:if="${#lists.isEmpty(events)}">Соревнований пока нет.</p>
+    <table th:unless="${#lists.isEmpty(events)}">
+        <thead><tr><th scope="col">Дата</th><th scope="col">Соревнование</th><th scope="col">Место</th><th scope="col">Организация</th></tr></thead>
+        <tbody><tr th:each="event : ${events}">
+            <td th:text="${#temporals.format(event.heldOn, 'dd.MM.yyyy')}"></td>
+            <td><a th:href="@{/organizer/competitions/{id}(id=${event.id})}" th:text="${event.name}"></a></td>
+            <td th:text="${#strings.isEmpty(event.venue) ? '—' : event.venue}"></td>
+            <td th:text="${event.organization}"></td>
+        </tr></tbody>
+    </table>
+</main>
+</body>
+</html>

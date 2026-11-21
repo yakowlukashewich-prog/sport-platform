@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main>
+    <header>Спортивная платформа</header>
+    <h1>Вход</h1>
+    <p th:if="${param.registered}" role="status">Аккаунт создан. Войдите, чтобы открыть личный кабинет.</p>
+    <p th:if="${param.logout}" role="status">Вы вышли из аккаунта.</p>
+    <p th:if="${param.error}" class="error" role="alert">Неверная почта или пароль.</p>
+    <form method="post" th:action="@{/login}">
+        <label>Электронная почта <input name="email" type="email" autocomplete="username" required></label>
+        <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Войти</button>
+    </form>
+    <p><a th:href="@{/register}">Создать аккаунт</a></p>
+</main>
+</body>
+</html>

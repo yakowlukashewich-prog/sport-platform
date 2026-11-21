@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои соревнования · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Мои соревнования</h1>
+    <nav aria-label="Порядок результатов">
+        <a th:href="@{/competitions}" th:attr="aria-current=${!byPlace ? 'page' : null}">По дате</a>
+        <a th:href="@{/competitions(byPlace=true)}" th:attr="aria-current=${byPlace ? 'page' : null}">По занятому месту</a>
+        <a th:href="@{/competitions/calendar}">Календарь соревнований</a>
+    </nav>
+    <p th:if="${#lists.isEmpty(results)}">Результатов пока нет.</p>
+    <table th:unless="${#lists.isEmpty(results)}">
+        <thead><tr><th scope="col">Дата</th><th scope="col">Соревнование</th><th scope="col">Место проведения</th><th scope="col">Результат</th><th scope="col">Место</th><th scope="col">Разряд или звание</th></tr></thead>
+        <tbody><tr th:each="entry : ${results}">
+            <td th:text="${#temporals.format(entry.heldOn, 'dd.MM.yyyy')}"></td>
+            <td><strong th:text="${entry.name}"></strong><br><span th:text="${entry.sport}"></span></td>
+            <td th:text="${#strings.isEmpty(entry.venue) ? '—' : entry.venue}"></td>
+            <td th:text="${entry.result}"></td><td th:text="${entry.place}"></td>
+            <td th:text="${#strings.isEmpty(entry.distinction) ? '—' : entry.distinction}"></td>
+        </tr></tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Добавить соревнование · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script defer th:src="@{/competition-form.js}"></script>
+</head>
+<body>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Добавить соревнование</h1>
+    <nav><a th:href="@{/organizer/competitions}">Проведённые соревнования</a></nav>
+    <p th:if="${error}" class="error" th:text="${error}" role="alert"></p>
+    <form method="post" th:action="@{/organizer/competitions}">
+        <div class="filters">
+            <label>Организация
+                <select name="organizationId">
+                    <option th:each="org : ${organizations}" th:value="${org.id}" th:text="${org.name}"
+                            th:selected="${org.id == selectedOrganization}"></option>
+                </select>
+            </label>
+            <label>Вид спорта <input name="sport" maxlength="100" th:value="${sport}" required></label>
+            <label>Название <input name="name" maxlength="150" th:value="${eventName}" required></label>
+            <label>Место проведения <input name="venue" maxlength="150" th:value="${venue}"></label>
+            <label>Дата <input type="date" name="heldOn" min="1900-01-01" th:max="${today}" th:value="${heldOn}" required></label>
+        </div>
+        <div data-participants>
+            <th:block th:each="row : ${rows}">
+            <fieldset class="filters" data-participant>
+                <legend>Участник</legend>
+                <label>Почта <input type="email" name="email" maxlength="254" th:value="${row.email}" required></label>
+                <label>Результат <input name="result" maxlength="150" th:value="${row.result}" required></label>
+                <label>Место <input type="number" name="place" min="1" max="2147483647" th:value="${row.place}" required></label>
+                <label>Разряд или звание <input name="distinction" maxlength="100" th:value="${row.distinction}"></label>
+                <button type="button" data-remove-participant hidden>Убрать</button>
+            </fieldset>
+            </th:block>
+        </div>
+        <template id="participant-template">
+            <fieldset class="filters" data-participant>
+                <legend>Участник</legend>
+                <label>Почта <input type="email" name="email" maxlength="254" required></label>
+                <label>Результат <input name="result" maxlength="150" required></label>
+                <label>Место <input type="number" name="place" min="1" max="2147483647" required></label>
+                <label>Разряд или звание <input name="distinction" maxlength="100"></label>
+                <button type="button" data-remove-participant hidden>Убрать</button>
+            </fieldset>
+        </template>
+        <button type="button" data-add-participant hidden>Добавить участника</button>
+        <button>Опубликовать</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Личный кабинет · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main>
+    <header>Спортивная платформа</header>
+    <h1>Личный кабинет</h1>
+    <dl>
+        <dt>ФИО</dt><dd th:text="${fullName}"></dd>
+        <dt>Электронная почта</dt><dd th:text="${email}"></dd>
+        <dt>Роли</dt>
+        <dd th:text="${administrator ? 'Администратор' : 'Любитель'}"></dd>
+        <dd th:if="${staff}">Сотрудник ФОК</dd>
+        <dd th:if="${organizer}">Организатор соревнований</dd>
+        <dd th:if="${professional}">Профессионал</dd>
+    </dl>
+    <nav aria-label="Разделы кабинета">
+        <a th:href="@{/activity}">Физическая активность</a>
+        <a th:href="@{/activity/calendar}">Календарь активности</a>
+        <a th:href="@{/points}">Ваши баллы</a>
+        <a th:href="@{/bonuses}">Бонусы</a>
+        <a th:href="@{/bonuses/catalog}">Приобретение бонусов</a>
+        <a th:if="${administrator}" th:href="@{/admin/facilities}">Управление ФОК</a>
+        <a th:if="${staff}" th:href="@{/staff/visits}">Записать посещение</a>
+        <a th:if="${staff}" th:href="@{/staff/bonuses}">Бонусы ФОК</a>
+        <a th:if="${administrator}" th:href="@{/admin/organizations}">Спортивные организации</a>
+        <a th:if="${organizer}" th:href="@{/organizer/competitions}">Проведённые соревнования</a>
+        <a th:if="${professional}" th:href="@{/competitions}">Мои соревнования</a>
+    </nav>
+    <form method="post" th:action="@{/logout}"><button>Выйти</button></form>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: sport-platform
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: cloud
+      - key: SPORT_DB_URL
+        sync: false
+      - key: SPORT_DB_USER
+        sync: false
+      - key: SPORT_DB_PASSWORD
+        sync: false
+      - key: SPORT_ADMIN_EMAIL
+        sync: false
+      - key: SPORT_ADMIN_PASSWORD
+        sync: false

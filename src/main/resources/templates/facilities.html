@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Управление ФОК · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <th:block th:replace="~{map-assets :: assets}"></th:block>
+</head>
+<body>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Управление ФОК</h1>
+    <p th:if="${notice}" th:text="${notice}" role="status"></p>
+    <p>Выберите точку на карте или введите координаты вручную.</p>
+    <div class="facility-map" data-facility-map="admin" aria-label="Карта ФОК" hidden></div>
+    <h2>Добавить ФОК</h2>
+    <form method="post" th:action="@{/admin/facilities}" class="filters" data-location-form>
+        <label>Название <input name="name" maxlength="150" required></label>
+        <label>Широта <input name="latitude" type="number" step="0.000001" min="-85.051128" max="85.051128"></label>
+        <label>Долгота <input name="longitude" type="number" step="0.000001" min="-180" max="180"></label>
+        <button>Добавить ФОК</button>
+    </form>
+    <section th:unless="${#lists.isEmpty(facilities)}">
+        <h2>Указать точку существующего ФОК</h2>
+        <form method="post" th:action="@{/admin/facilities/location}" class="filters" data-location-form>
+            <label>ФОК
+                <select name="facilityId" required data-map-facilities>
+                    <option th:each="facility : ${facilities}" th:value="${facility.id}" th:text="${facility.name}"
+                            th:attr="data-latitude=${facility.latitude},data-longitude=${facility.longitude}"></option>
+                </select>
+            </label>
+            <label>Широта <input name="latitude" type="number" step="0.000001" min="-85.051128" max="85.051128" required></label>
+            <label>Долгота <input name="longitude" type="number" step="0.000001" min="-180" max="180" required></label>
+            <button>Сохранить точку</button>
+        </form>
+        <h2>Назначить сотрудника</h2>
+        <form method="post" th:action="@{/admin/facilities/staff}">
+            <label>ФОК
+                <select name="facilityId" required>
+                    <option th:each="facility : ${facilities}" th:value="${facility.id}" th:text="${facility.name}"></option>
+                </select>
+            </label>
+            <label>Почта сотрудника <input name="email" type="email" maxlength="254" required></label>
+            <button>Назначить</button>
+        </form>
+    </section>
+    <section th:unless="${#lists.isEmpty(staff)}">
+        <h2>Сотрудники</h2>
+        <table>
+            <thead><tr><th scope="col">ФОК</th><th scope="col">Сотрудник</th><th scope="col">Доступ</th></tr></thead>
+            <tbody>
+                <tr th:each="person : ${staff}">
+                    <td th:text="${person.facility}"></td>
+                    <td><span th:text="${person.fullName}"></span><br><span th:text="${person.email}"></span></td>
+                    <td>
+                        <form method="post" th:action="@{/admin/facilities/staff}">
+                            <input type="hidden" name="facilityId" th:value="${person.facilityId}">
+                            <input type="hidden" name="email" th:value="${person.email}">
+                            <input type="hidden" name="remove" value="true">
+                            <button>Отозвать</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

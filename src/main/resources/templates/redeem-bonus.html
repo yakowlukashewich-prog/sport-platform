@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Применить скидку · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Применить скидку</h1>
+    <p th:if="${notice}" th:text="${notice}" role="status"></p>
+    <nav><a th:href="@{/staff/bonuses}">Бонусы ФОК</a></nav>
+    <form method="get" th:action="@{/staff/bonuses/redeem}" class="filters">
+        <label>Почта посетителя <input name="email" type="email" maxlength="254" th:value="${email}" required></label>
+        <button>Найти скидки</button>
+    </form>
+    <p th:if="${searched and bonuses == null}">Доступных скидок для этого посетителя нет.</p>
+    <section th:if="${bonuses != null}">
+        <h2 th:text="${visitorName}"></h2>
+        <table>
+            <thead><tr><th scope="col">ФОК</th><th scope="col">Скидка</th><th scope="col">Действует до</th><th scope="col">Подтверждение</th></tr></thead>
+            <tbody>
+                <tr th:each="bonus : ${bonuses}">
+                    <td th:text="${bonus.facility}"></td>
+                    <td th:text="|${bonus.discountPercent}%|"></td>
+                    <td th:text="${#temporals.format(bonus.expiresOn, 'dd.MM.yyyy')}"></td>
+                    <td><form method="post" th:action="@{/staff/bonuses/{id}/redeem(id=${bonus.id})}"><button>Применить</button></form></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

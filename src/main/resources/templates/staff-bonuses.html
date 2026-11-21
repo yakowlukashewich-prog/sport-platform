@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Бонусы ФОК · Спортивная платформа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Бонусы ФОК</h1>
+    <p th:if="${notice}" th:text="${notice}" role="status"></p>
+    <nav><a th:href="@{/staff/bonuses/redeem}">Применить скидку</a></nav>
+    <h2>Добавить скидку на абонемент</h2>
+    <form method="post" th:action="@{/staff/bonuses}" class="filters">
+        <label>ФОК
+            <select name="facilityId" required>
+                <option th:each="facility : ${facilities}" th:value="${facility.id}" th:text="${facility.name}"></option>
+            </select>
+        </label>
+        <label>Скидка, % <input name="discount" type="number" min="1" max="20" required></label>
+        <label>Цена, баллы <input name="cost" type="number" min="1" required></label>
+        <label>Срок действия, дни <input name="days" type="number" min="1" required></label>
+        <button>Опубликовать</button>
+    </form>
+    <table th:unless="${#lists.isEmpty(offers)}">
+        <thead><tr><th scope="col">ФОК</th><th scope="col">Скидка</th><th scope="col">Баллы</th><th scope="col">Дней</th><th scope="col">Статус</th></tr></thead>
+        <tbody>
+            <tr th:each="offer : ${offers}">
+                <td th:text="${offer.facility}"></td>
+                <td th:text="|${offer.discountPercent}%|"></td>
+                <td th:text="${offer.cost}"></td>
+                <td th:text="${offer.validDays}"></td>
+                <td>
+                    <form th:if="${offer.active}" method="post" th:action="@{/staff/bonuses/{id}/disable(id=${offer.id})}"><button>Отключить</button></form>
+                    <span th:unless="${offer.active}">Отключено</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

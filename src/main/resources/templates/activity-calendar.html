@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${calendarTitle} · Спортивная платформа|"></title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1 th:text="${calendarTitle}"></h1>
+    <nav aria-label="Переключение месяца">
+        <a th:if="${previous}" th:href="@{${calendarPath}(month=${previous})}">← Предыдущий</a>
+        <strong th:text="${monthLabel}"></strong>
+        <a th:if="${next}" th:href="@{${calendarPath}(month=${next})}">Следующий →</a>
+    </nav>
+    <form method="get" th:action="@{${calendarPath}}" class="filters">
+        <label>Месяц <input type="month" name="month" min="1900-01" max="9999-12" th:value="${month}" required></label>
+        <button>Показать месяц</button>
+    </form>
+    <div class="calendar" aria-label="Дни месяца">
+        <strong>Пн</strong><strong>Вт</strong><strong>Ср</strong><strong>Чт</strong><strong>Пт</strong><strong>Сб</strong><strong>Вс</strong>
+        <span th:if="${offset > 0}" th:each="blank : ${#numbers.sequence(1, offset)}" aria-hidden="true"></span>
+        <div class="day" th:each="day : ${#numbers.sequence(1, month.lengthOfMonth())}">
+            <span th:unless="${byDay.containsKey(day)}" th:text="${day}"></span>
+            <details th:if="${byDay.containsKey(day)}">
+                <summary th:text="${day}" th:title="${byDay.get(day)}"></summary>
+                <span th:text="${byDay.get(day)}"></span>
+            </details>
+        </div>
+    </div>
+</main>
+</body>
+</html>
