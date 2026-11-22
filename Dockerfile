@@ -11,4 +11,5 @@ WORKDIR /app
 COPY --from=build /workspace/target/sport-*.jar /app/sport.jar
 USER 10001:10001
 EXPOSE 10000
-ENTRYPOINT ["java", "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=2", "-Xmx256m", "-jar", "/app/sport.jar"]
+ENV JAVA_TOOL_OPTIONS="-XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Xmx256m"
+ENTRYPOINT ["java", "-jar", "/app/sport.jar"]
