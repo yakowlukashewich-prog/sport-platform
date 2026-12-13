@@ -4,19 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Применить скидку · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
 <body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
     <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Применить скидку</h1>
     <p th:if="${notice}" th:text="${notice}" role="status"></p>
     <nav><a th:href="@{/staff/bonuses}">Бонусы ФОК</a></nav>
+    <section th:replace="~{visitor-search :: search('/staff/bonuses/redeem')}"></section>
     <form method="get" th:action="@{/staff/bonuses/redeem}" class="filters">
         <label>Почта посетителя <input name="email" type="email" maxlength="254" th:value="${email}" required></label>
         <button>Найти скидки</button>
     </form>
-    <p th:if="${searched and bonuses == null}">Доступных скидок для этого посетителя нет.</p>
+    <p th:if="${searched == true and bonuses == null}">Доступных скидок для этого посетителя нет.</p>
     <section th:if="${bonuses != null}">
         <h2 th:text="${visitorName}"></h2>
         <table>

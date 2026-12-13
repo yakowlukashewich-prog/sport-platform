@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Журнал просмотров профилей · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Журнал просмотров профилей</h1>
+    <nav>
+        <a th:href="@{/admin/users}">База пользователей</a>
+        <a th:if="${athleteId != null}" th:href="@{/admin/profile-views}">Все просмотры</a>
+    </nav>
+    <p th:if="${athleteId != null}">Профиль <strong th:text="${athleteName}"></strong></p>
+    <p th:if="${logs.isEmpty()}">Просмотров на этой странице нет.</p>
+    <table th:unless="${logs.isEmpty()}">
+        <thead><tr><th scope="col">Дата и время (Минск)</th><th scope="col">Наблюдатель</th><th scope="col">Спортсмен</th></tr></thead>
+        <tbody><tr th:each="row : ${logs}">
+            <td th:text="${row.time}"></td>
+            <td><a th:href="@{/admin/users/{id}(id=${row.observerId})}" th:text="${row.observerName}"></a></td>
+            <td><a th:href="@{/admin/users/{id}(id=${row.athleteId})}" th:text="${row.athleteName}"></a></td>
+        </tr></tbody>
+    </table>
+    <nav th:if="${page > 1 or hasNext}" aria-label="Страницы журнала">
+        <a th:if="${page > 1}" th:href="@{/admin/profile-views(athleteId=${athleteId},page=${page - 1})}">Назад</a>
+        <span th:text="|Страница ${page}|"></span>
+        <a th:if="${hasNext}" th:href="@{/admin/profile-views(athleteId=${athleteId},page=${page + 1})}">Дальше</a>
+    </nav>
+</main></body>
+</html>

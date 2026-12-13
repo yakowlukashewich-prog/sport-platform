@@ -4,22 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Регистрация · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
-<main>
-    <header>Спортивная платформа</header>
-    <h1>Регистрация</h1>
-    <form method="post" th:action="@{/register}" th:object="${registration}">
-        <label>ФИО <input th:field="*{fullName}" autocomplete="name" maxlength="150" required></label>
-        <p class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
-        <label>Электронная почта <input th:field="*{email}" type="email" autocomplete="email" maxlength="254" required></label>
-        <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-        <label>Пароль <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
-        <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
-        <button>Зарегистрироваться</button>
-    </form>
-    <p><a th:href="@{/login}">Войти в аккаунт</a></p>
+<body class="auth-page">
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="auth-layout">
+    <section th:replace="~{auth-intro :: intro}"></section>
+    <section class="auth-card" aria-labelledby="register-title">
+        <h2 id="register-title">Регистрация</h2>
+        <form method="post" th:action="@{/register}" th:object="${registration}">
+            <label>ФИО <input th:field="*{fullName}" autocomplete="name" maxlength="150" required></label>
+            <p class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+            <label>Электронная почта <input th:field="*{email}" type="email" autocomplete="email" maxlength="254" required></label>
+            <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            <label>Пароль <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            <button>Зарегистрироваться</button>
+        </form>
+        <p><a th:href="@{/login}">Войти в аккаунт</a></p>
+    </section>
 </main>
 </body>
 </html>

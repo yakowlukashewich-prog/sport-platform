@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Редактирование протокола</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <header><a th:href="@{/organizer/competitions/{id}(id=${event.id})}">Протокол соревнования</a></header>
+    <h1>Редактирование протокола</h1>
+    <h2 th:text="${event.name}"></h2>
+    <p th:if="${notice}" role="status" th:text="${notice}"></p>
+    <form th:each="row : ${results}" method="post" th:action="@{/organizer/competitions/{id}/edit(id=${event.id})}">
+        <input type="hidden" name="participant" th:value="${row.id}">
+        <input type="hidden" name="version" th:value="${row.editVersion}">
+        <fieldset class="filters">
+            <legend th:text="${row.fullName}"></legend>
+            <label>Результат <input name="result" th:value="${row.result}" required maxlength="150"></label>
+            <label>Место <input type="number" name="place" min="1" max="2147483647" th:value="${row.place}" required></label>
+            <label>Разряд или звание <input name="distinction" th:value="${row.distinction}" maxlength="100"></label>
+            <button>Сохранить результат</button>
+        </fieldset>
+    </form>
+    <h2>История правок</h2>
+    <p th:if="${changes.isEmpty()}">Правок пока нет.</p>
+    <table th:unless="${changes.isEmpty()}">
+        <thead><tr><th>Время (Минск)</th><th>Организатор</th><th>Участник</th><th>До</th><th>После</th></tr></thead>
+        <tbody><tr th:each="change : ${changes}">
+            <td th:text="${#temporals.format(change.changedAt.atZoneSameInstant(minsk), 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${change.editor}"></td><td th:text="${change.participant}"></td>
+            <td th:text="|${change.oldPlace} место · ${change.oldResult} · ${#strings.defaultString(change.oldDistinction, '—')}|"></td>
+            <td th:text="|${change.newPlace} место · ${change.newResult} · ${#strings.defaultString(change.newDistinction, '—')}|"></td>
+        </tr></tbody>
+    </table>
+</main>
+</body>
+</html>

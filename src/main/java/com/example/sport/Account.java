@@ -21,6 +21,10 @@ class Account {
     @Column(nullable = false, length = 24)
     private String role;
 
+    @Version
+    @Column(nullable = false)
+    private long version;
+
     protected Account() {
     }
 
@@ -40,4 +44,13 @@ class Account {
     String email() { return email; }
     String passwordHash() { return passwordHash; }
     String role() { return role; }
+    long version() { return version; }
+
+    void changeEmail(String email) {
+        this.email = email;
+    }
+
+    void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }

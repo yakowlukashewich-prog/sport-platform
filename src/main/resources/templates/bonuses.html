@@ -4,15 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Бонусы · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
 <body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
     <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Бонусы</h1>
     <p th:if="${notice}" th:text="${notice}" role="status"></p>
     <nav><a th:href="@{/bonuses/catalog}">Приобретение бонусов</a></nav>
-    <p th:if="${#lists.isEmpty(bonuses)}">Бонусы отсутствуют.</p>
+    <p th:if="${bonuses.isEmpty() and subscriptions.isEmpty() and assignedDiscounts.isEmpty()}">Бонусы отсутствуют.</p>
+    <h2 th:unless="${bonuses.isEmpty()}">Скидки за баллы</h2>
     <table th:unless="${#lists.isEmpty(bonuses)}">
         <thead><tr><th scope="col">ФОК</th><th scope="col">Скидка</th><th scope="col">Действует до</th><th scope="col">Статус</th></tr></thead>
         <tbody>
@@ -24,6 +27,28 @@
             </tr>
         </tbody>
     </table>
+    <section th:unless="${subscriptions.isEmpty()}">
+        <h2>Абонементы</h2>
+        <table>
+            <thead><tr><th scope="col">ФОК</th><th scope="col">Осталось занятий</th></tr></thead>
+            <tbody><tr th:each="subscription : ${subscriptions}">
+                <td th:text="${subscription.facility}"></td>
+                <td th:text="${subscription.remainingVisits}"></td>
+            </tr></tbody>
+        </table>
+    </section>
+    <section th:unless="${assignedDiscounts.isEmpty()}">
+        <h2>Скидки от ФОК</h2>
+        <table>
+            <thead><tr><th scope="col">ФОК</th><th scope="col">Скидка</th><th scope="col">Действует до</th><th scope="col">Статус</th></tr></thead>
+            <tbody><tr th:each="discount : ${assignedDiscounts}">
+                <td th:text="${discount.facility}"></td>
+                <td th:text="|${discount.discountPercent}%|"></td>
+                <td th:text="${#temporals.format(discount.expiresOn, 'dd.MM.yyyy')}"></td>
+                <td th:text="${discount.expiresOn.isAfter(today) ? 'Активна' : 'Срок истёк'}"></td>
+            </tr></tbody>
+        </table>
+    </section>
 </main>
 </body>
 </html>

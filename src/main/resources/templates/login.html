@@ -4,21 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Вход · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
-<main>
-    <header>Спортивная платформа</header>
-    <h1>Вход</h1>
-    <p th:if="${param.registered}" role="status">Аккаунт создан. Войдите, чтобы открыть личный кабинет.</p>
-    <p th:if="${param.logout}" role="status">Вы вышли из аккаунта.</p>
-    <p th:if="${param.error}" class="error" role="alert">Неверная почта или пароль.</p>
-    <form method="post" th:action="@{/login}">
-        <label>Электронная почта <input name="email" type="email" autocomplete="username" required></label>
-        <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
-        <button>Войти</button>
-    </form>
-    <p><a th:href="@{/register}">Создать аккаунт</a></p>
+<body class="auth-page">
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="auth-layout">
+    <section th:replace="~{auth-intro :: intro}"></section>
+    <section class="auth-card" aria-labelledby="login-title">
+        <h2 id="login-title">Вход</h2>
+        <p th:if="${param.registered}" role="status">Аккаунт создан. Войдите, чтобы открыть личный кабинет.</p>
+        <p th:if="${param.logout}" role="status">Вы вышли из аккаунта.</p>
+        <p th:if="${param.emailChanged}" role="status">Почта изменена. Войдите с новым адресом.</p>
+        <p th:if="${param.passwordChanged}" role="status">Пароль изменён. Войдите с новым паролем.</p>
+        <p th:if="${param.changed}" role="status">Данные аккаунта уже изменились. Войдите снова.</p>
+        <p th:if="${param.error}" class="error" role="alert">Неверная почта или пароль.</p>
+        <form method="post" th:action="@{/login}">
+            <label>Электронная почта <input name="email" type="email" autocomplete="username" required></label>
+            <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+            <button>Войти</button>
+        </form>
+        <p class="login-links">
+            <a th:href="@{/register}">Создать аккаунт</a>
+        </p>
+    </section>
 </main>
 </body>
 </html>

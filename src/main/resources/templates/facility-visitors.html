@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Посетители ФОК · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1 th:text="|Посетители ФОК «${selected.name}»|"></h1>
+    <nav><a th:href="@{/staff/visits}">Записать посещение</a><a href="#benefits">Абонементы и скидки</a></nav>
+    <p th:if="${notice}" role="status" th:text="${notice}"></p>
+    <form method="get" th:action="@{/staff/visitors}" class="filters">
+        <label>ФОК
+            <select name="facilityId">
+                <option th:each="facility : ${facilities}" th:value="${facility.id}" th:selected="${facility.id == selected.id}"
+                        th:text="${facility.name}"></option>
+            </select>
+        </label>
+        <label>ФИО или почта <input name="q" maxlength="254" th:value="${query}"></label>
+        <button>Найти</button>
+    </form>
+    <p th:if="${visitors.isEmpty()}">Посетители не найдены.</p>
+    <p th:if="${visitors.size() == 100}">Показаны первые 100 записей. Уточните поиск.</p>
+    <table th:unless="${visitors.isEmpty()}">
+        <thead><tr><th scope="col">Посетитель</th><th scope="col">Последнее посещение</th>
+            <th scope="col">Всего посещений</th><th scope="col">Осталось занятий</th><th scope="col">Действующие скидки</th></tr></thead>
+        <tbody><tr th:each="visitor : ${visitors}">
+            <td><a th:href="@{/staff/visitors(facilityId=${selected.id},q=${query},email=${visitor.email})} + '#benefits'"
+                   th:text="${visitor.fullName}"></a><br><span th:text="${visitor.email}"></span></td>
+            <td th:text="${visitor.lastVisit == null ? '—' : #temporals.format(visitor.lastVisit, 'dd.MM.yyyy')}"></td>
+            <td th:text="${visitor.visitCount}"></td>
+            <td th:text="${visitor.remainingVisits == null ? '—' : visitor.remainingVisits}"></td>
+            <td>
+                <span th:unless="${discounts.containsKey(visitor.id)}">—</span>
+                <div th:each="offer : ${discounts.get(visitor.id)}"
+                     th:text="|${offer.discountPercent}% до ${#temporals.format(offer.expiresOn, 'dd.MM.yyyy')}|"></div>
+            </td>
+        </tr></tbody>
+    </table>
+    <section id="benefits">
+        <h2>Абонементы и скидки</h2>
+        <p>Укажите текущий остаток занятий, скидку или оба значения. Пустые поля сохраняют прежние условия.</p>
+        <form method="post" th:action="@{/staff/visitors/benefits}" class="filters">
+            <input type="hidden" name="facilityId" th:value="${selected.id}">
+            <label>Почта посетителя <input name="email" type="email" maxlength="254" th:value="${email}" required></label>
+            <label>Остаток занятий <input name="remaining" type="number" min="0" step="1"></label>
+            <label>Скидка, % <input name="discount" type="number" min="1" max="20" step="1"></label>
+            <label>Скидка действует до <input name="expiresOn" type="date" th:min="${today.plusDays(1)}" max="9999-12-31"></label>
+            <button>Сохранить</button>
+        </form>
+    </section>
+</main></body>
+</html>

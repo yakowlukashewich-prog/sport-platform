@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR-коды входа в ФОК</title><link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body><main>
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>QR-коды входа в ФОК</h1>
+    <p th:if="${facilities.isEmpty()}">Сначала добавьте ФОК.</p>
+    <ul><li th:each="facility : ${facilities}">
+        <a th:href="@{/staff/check-in/{id}(id=${facility.id})}" th:text="${facility.name}"></a>
+    </li></ul>
+</main></body>
+</html>

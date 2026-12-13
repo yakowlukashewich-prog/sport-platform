@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Профиль пользователя · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <nav>
+        <a th:href="@{/admin/users}">База пользователей</a>
+        <a th:unless="${results.isEmpty()}" th:href="@{/admin/profile-views(athleteId=${accountId})}">Просмотры спортивного профиля</a>
+    </nav>
+    <h1 th:text="${personName}"></h1>
+    <span th:replace="~{profile-photo :: avatar(${photoAccountId}, ${hasPhoto})}"></span>
+    <p th:text="${email}"></p>
+    <p th:if="${notice}" th:text="${notice}" role="status"></p>
+    <h2>Роли</h2>
+    <ul>
+        <li th:text="${administrator ? 'Администратор' : 'Любитель'}"></li>
+        <li th:unless="${#lists.isEmpty(results)}">Профессионал</li>
+        <li th:if="${observer}">Наблюдатель</li>
+    </ul>
+    <form method="post" th:action="@{/admin/users/{id}/observer(id=${accountId})}">
+        <input type="hidden" name="enabled" th:value="${!directObserver}">
+        <button th:text="${directObserver ? 'Отозвать прямой доступ наблюдателя' : 'Назначить наблюдателем напрямую'}"></button>
+    </form>
+    <h3>Настраиваемые роли</h3>
+    <p><a th:href="@{/admin/roles}">Создать роль</a></p>
+    <form th:unless="${availableCustomRoles.isEmpty()}" method="post"
+          th:action="@{/admin/users/{id}/custom-role(id=${accountId})}" class="filters">
+        <label>Роль <select name="roleId" required>
+            <option th:each="role : ${availableCustomRoles}" th:value="${role.id}" th:text="${role.name}"></option>
+        </select></label>
+        <button>Назначить роль</button>
+    </form>
+    <form th:each="role : ${customRoles}" method="post" class="filters"
+          th:action="@{/admin/users/{id}/custom-role(id=${accountId})}">
+        <input type="hidden" name="roleId" th:value="${role.id}">
+        <input type="hidden" name="remove" value="true">
+        <span th:text="${role.name}"></span>
+        <button>Отозвать роль</button>
+    </form>
+    <h3>Доступ к ФОК</h3>
+    <form th:unless="${availableFacilities.isEmpty()}" method="post"
+          th:action="@{/admin/users/{id}/facility-access(id=${accountId})}" class="filters">
+        <label>ФОК
+            <select name="facilityId" required>
+                <option th:each="facility : ${availableFacilities}" th:value="${facility.id}" th:text="${facility.name}"></option>
+            </select>
+        </label>
+        <button>Назначить сотрудником</button>
+    </form>
+    <p th:if="${availableFacilities.isEmpty()}"><a th:href="@{/admin/facilities}">Добавить ФОК</a></p>
+    <div th:each="facility : ${facilities}">
+        <form th:if="${directFacilityIds.contains(facility.id)}" method="post"
+              th:action="@{/admin/users/{id}/facility-access(id=${accountId})}" class="filters">
+            <input type="hidden" name="facilityId" th:value="${facility.id}">
+            <input type="hidden" name="remove" value="true">
+            <span th:text="|Сотрудник ФОК «${facility.name}»|"></span>
+            <button>Отозвать прямой доступ</button>
+        </form>
+        <p th:unless="${directFacilityIds.contains(facility.id)}"
+           th:text="|Сотрудник ФОК «${facility.name}» через настраиваемую роль|"></p>
+    </div>
+    <h3>Доступ к спортивным организациям</h3>
+    <form th:unless="${availableOrganizations.isEmpty()}" method="post"
+          th:action="@{/admin/users/{id}/organization-access(id=${accountId})}" class="filters">
+        <label>Организация
+            <select name="organizationId" required>
+                <option th:each="org : ${availableOrganizations}" th:value="${org.id}" th:text="${org.name}"></option>
+            </select>
+        </label>
+        <button>Назначить организатором</button>
+    </form>
+    <p th:if="${availableOrganizations.isEmpty()}"><a th:href="@{/admin/organizations}">Добавить организацию</a></p>
+    <div th:each="org : ${organizations}">
+        <form th:if="${directOrganizationIds.contains(org.id)}" method="post"
+              th:action="@{/admin/users/{id}/organization-access(id=${accountId})}" class="filters">
+            <input type="hidden" name="organizationId" th:value="${org.id}">
+            <input type="hidden" name="remove" value="true">
+            <span th:text="|Организатор «${org.name}»|"></span>
+            <button>Отозвать прямой доступ</button>
+        </form>
+        <p th:unless="${directOrganizationIds.contains(org.id)}"
+           th:text="|Организатор «${org.name}» через настраиваемую роль|"></p>
+    </div>
+    <h2>Физическая активность</h2>
+    <p th:text="|Баллы на счёте: ${points.balance}|"></p>
+    <p th:if="${#lists.isEmpty(activity)}">Посещений пока нет.</p>
+    <table th:unless="${#lists.isEmpty(activity)}">
+        <thead><tr><th scope="col">Дата</th><th scope="col">ФОК</th></tr></thead>
+        <tbody><tr th:each="visit : ${activity}"><td th:text="${visit.entryDate}"></td><td th:text="${visit.facility}"></td></tr></tbody>
+    </table>
+    <h2>Соревнования</h2>
+    <p th:if="${#lists.isEmpty(results)}">Результатов пока нет.</p>
+    <table th:unless="${#lists.isEmpty(results)}">
+        <thead><tr><th scope="col">Дата</th><th scope="col">Соревнование</th><th scope="col">Место</th><th scope="col">Результат</th></tr></thead>
+        <tbody><tr th:each="entry : ${results}">
+            <td th:text="${entry.heldOn}"></td><td th:text="${entry.name}"></td><td th:text="${entry.place}"></td><td th:text="${entry.result}"></td>
+        </tr></tbody>
+    </table>
+    <h2>Бонусы</h2>
+    <p th:if="${#lists.isEmpty(bonuses)}">Бонусов пока нет.</p>
+    <table th:unless="${#lists.isEmpty(bonuses)}">
+        <thead><tr><th scope="col">ФОК</th><th scope="col">Скидка</th><th scope="col">Статус</th></tr></thead>
+        <tbody><tr th:each="bonus : ${bonuses}">
+            <td th:text="${bonus.facility}"></td><td th:text="|${bonus.discountPercent}%|"></td><td th:text="${bonus.status(today)}"></td>
+        </tr></tbody>
+    </table>
+</main></body>
+</html>

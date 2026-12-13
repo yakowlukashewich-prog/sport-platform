@@ -19,17 +19,27 @@ class AccountController {
     private final PasswordEncoder passwords;
     private final FacilityVisits visits;
     private final Competitions competitions;
+    private final ProfileDirectory directory;
+    private final CustomRoles customRoles;
 
-    AccountController(AccountRepository accounts, PasswordEncoder passwords, FacilityVisits visits, Competitions competitions) {
+    AccountController(AccountRepository accounts, PasswordEncoder passwords, FacilityVisits visits,
+                      Competitions competitions, ProfileDirectory directory, CustomRoles customRoles) {
         this.accounts = accounts;
         this.passwords = passwords;
         this.visits = visits;
         this.competitions = competitions;
+        this.directory = directory;
+        this.customRoles = customRoles;
     }
 
     @GetMapping("/login")
     String login() {
         return "login";
+    }
+
+    @GetMapping("/preview")
+    String preview() {
+        return "preview";
     }
 
     @GetMapping("/register")
@@ -62,13 +72,17 @@ class AccountController {
 
     @GetMapping("/")
     String dashboard(Principal principal, Model model) {
-        Account account = accounts.findByEmail(principal.getName()).orElseThrow();
+        Account account = SecurityConfiguration.currentAccount(accounts, principal);
+        model.addAttribute("expiringSoon", visits.expiringSoon(account.id(),
+            java.time.LocalDate.now(java.time.ZoneId.of("Europe/Minsk"))));
         model.addAttribute("fullName", account.fullName());
         model.addAttribute("email", account.email());
         model.addAttribute("administrator", "ADMIN".equals(account.role()));
         model.addAttribute("staff", !visits.assignedFacilities(account.id()).isEmpty());
         model.addAttribute("organizer", !competitions.assignedOrganizations(account.id()).isEmpty());
         model.addAttribute("professional", competitions.hasResults(account.id()));
+        model.addAttribute("observer", directory.isObserver(account.id()));
+        model.addAttribute("customRoles", customRoles.assigned(account.id()));
         return "dashboard";
     }
 

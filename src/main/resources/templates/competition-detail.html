@@ -4,14 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Участники соревнования · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
 <body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
     <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Участники соревнования</h1>
+    <p th:if="${notice}" th:text="${notice}" role="status"></p>
     <nav><a th:href="@{/organizer/competitions}">Проведённые соревнования</a></nav>
     <h2 th:text="${event.name}"></h2>
+    <p><a th:href="@{/organizer/competitions/{id}/edit(id=${event.id})}">Редактировать протокол и посмотреть историю правок</a></p>
     <p><span th:text="${event.sport}"></span> · <time th:text="${#temporals.format(event.heldOn, 'dd.MM.yyyy')}"></time>
         <span th:unless="${#strings.isEmpty(event.venue)}" th:text="| · ${event.venue}|"></span></p>
     <table>

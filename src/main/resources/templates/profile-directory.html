@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Поиск пользователей · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1 th:text="${observerSearch ? 'Поиск спортсмена' : 'База пользователей'}"></h1>
+    <nav th:unless="${observerSearch}"><a th:href="@{/admin/profile-views}">Журнал просмотров профилей</a></nav>
+    <form method="get" th:action="${observerSearch} ? @{/observer/athletes} : @{/admin/users}" class="filters">
+        <label><span th:text="${observerSearch ? 'ФИО' : 'ФИО или почта'}"></span>
+            <input name="q" th:value="${query}" maxlength="254" th:required="${observerSearch}">
+        </label>
+        <button>Найти</button>
+    </form>
+    <p th:if="${#lists.isEmpty(people) and (!observerSearch or !#strings.isEmpty(query))}">Поиск не дал результатов.</p>
+    <table th:unless="${#lists.isEmpty(people)}">
+        <thead><tr><th scope="col">ФИО</th><th scope="col" th:unless="${observerSearch}">Почта</th></tr></thead>
+        <tbody><tr th:each="person : ${people}">
+            <td><a class="person-card"
+                   th:href="${observerSearch} ? @{/observer/athletes/{id}(id=${person.id})} : @{/admin/users/{id}(id=${person.id})}">
+                <span th:replace="~{profile-photo :: avatar(${person.id}, ${person.hasPhoto})}"></span>
+                <strong th:text="${person.fullName}"></strong>
+            </a></td>
+            <td th:unless="${observerSearch}" th:text="${person.email}"></td>
+        </tr></tbody>
+    </table>
+</main></body>
+</html>

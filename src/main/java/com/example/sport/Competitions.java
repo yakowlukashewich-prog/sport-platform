@@ -3,6 +3,8 @@ package com.example.sport;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -12,9 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class Competitions {
     private final JdbcClient jdbc;
+    private final PointCredits credits;
 
-    Competitions(JdbcClient jdbc) {
+    Competitions(JdbcClient jdbc, PointCredits credits) {
         this.jdbc = jdbc;
+        this.credits = credits;
     }
 
     List<Organization> organizations() {
@@ -23,9 +27,14 @@ class Competitions {
 
     List<Organization> assignedOrganizations(long account) {
         return jdbc.sql("""
-                SELECT o.id, o.name FROM sport_organizations o JOIN organization_staff s ON s.organization_id = o.id
+                SELECT o.id, o.name FROM sport_organizations o JOIN organization_access s ON s.organization_id = o.id
                 WHERE s.account_id = :account ORDER BY o.name
                 """).param("account", account).query(Organization.class).list();
+    }
+
+    List<Long> directOrganizationIds(long account) {
+        return jdbc.sql("SELECT organization_id FROM organization_staff WHERE account_id = :account")
+            .param("account", account).query(Long.class).list();
     }
 
     boolean createOrganization(String name) {
@@ -60,35 +69,44 @@ class Competitions {
     }
 
     @Transactional
-    boolean publish(long organization, long staff, String sport, String name, String venue, LocalDate heldOn,
-                    List<Submission> results) {
+    OptionalLong publish(long organization, long staff, UUID token, String sport, String name, String venue,
+                         LocalDate heldOn, LocalDate awardedOn, List<Submission> results) {
         var key = new GeneratedKeyHolder();
         int inserted = jdbc.sql("""
-                INSERT INTO competitions (organization_id, sport, name, venue, held_on)
-                SELECT organization_id, :sport, :name, :venue, :heldOn
-                FROM organization_staff WHERE organization_id = :organization AND account_id = :staff
-                """).param("sport", sport).param("name", name).param("venue", venue).param("heldOn", heldOn)
+                INSERT INTO competitions (organization_id, submission_token, sport, name, venue, held_on)
+                SELECT organization_id, :token, :sport, :name, :venue, :heldOn
+                FROM organization_access WHERE organization_id = :organization AND account_id = :staff
+                """).param("token", token).param("sport", sport).param("name", name).param("venue", venue).param("heldOn", heldOn)
             .param("organization", organization).param("staff", staff).update(key, "id");
         if (inserted == 0) {
-            return false;
+            return OptionalLong.empty();
         }
         long competition = key.getKey().longValue();
-        for (Submission result : results) {
+        for (Submission result : results.stream().sorted(java.util.Comparator.comparingLong(Submission::account)).toList()) {
             jdbc.sql("""
                     INSERT INTO competition_results (competition_id, account_id, result, place, distinction)
                     VALUES (:competition, :account, :result, :place, :distinction)
                     """).param("competition", competition).param("account", result.account())
                 .param("result", result.result()).param("place", result.place())
                 .param("distinction", result.distinction()).update();
+            credits.awardCompetition(result.account(), competition, awardedOn);
         }
-        return true;
+        return OptionalLong.of(competition);
+    }
+
+    Optional<Long> publishedSubmission(long organization, long staff, UUID token) {
+        return jdbc.sql("""
+                SELECT c.id FROM competitions c JOIN organization_access s ON s.organization_id = c.organization_id
+                WHERE c.organization_id = :organization AND s.account_id = :staff AND c.submission_token = :token
+                """).param("organization", organization).param("staff", staff).param("token", token)
+            .query(Long.class).optional();
     }
 
     List<Event> organizedEvents(long staff) {
         return jdbc.sql("""
                 SELECT c.id, c.sport, c.name, c.venue, c.held_on, o.name AS organization
                 FROM competitions c JOIN sport_organizations o ON o.id = c.organization_id
-                JOIN organization_staff s ON s.organization_id = c.organization_id
+                JOIN organization_access s ON s.organization_id = c.organization_id
                 WHERE s.account_id = :staff ORDER BY c.held_on DESC, c.id DESC
                 """).param("staff", staff).query(Event.class).list();
     }
@@ -97,7 +115,7 @@ class Competitions {
         return jdbc.sql("""
                 SELECT c.id, c.sport, c.name, c.venue, c.held_on, o.name AS organization
                 FROM competitions c JOIN sport_organizations o ON o.id = c.organization_id
-                JOIN organization_staff s ON s.organization_id = c.organization_id
+                JOIN organization_access s ON s.organization_id = c.organization_id
                 WHERE s.account_id = :staff AND c.id = :event
                 """).param("staff", staff).param("event", event).query(Event.class).optional();
     }
@@ -107,7 +125,7 @@ class Competitions {
                 SELECT a.full_name, r.result, r.place, r.distinction
                 FROM competition_results r JOIN accounts a ON a.id = r.account_id
                 JOIN competitions c ON c.id = r.competition_id
-                JOIN organization_staff s ON s.organization_id = c.organization_id
+                JOIN organization_access s ON s.organization_id = c.organization_id
                 WHERE s.account_id = :staff AND c.id = :event ORDER BY r.place, a.full_name, a.id
                 """).param("staff", staff).param("event", event).query(Participant.class).list();
     }

@@ -25,7 +25,7 @@ class AdministratorBootstrap implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (email.isEmpty() && password.isEmpty()) {
+        if ((email.isEmpty() && password.isEmpty()) || accounts.existsByRole("ADMIN")) {
             return;
         }
         if (email.isBlank() || email.length() > 254 || !email.contains("@")
@@ -36,7 +36,7 @@ class AdministratorBootstrap implements ApplicationRunner {
         Account existing = accounts.findByEmail(email).orElse(null);
         if (existing == null) {
             accounts.saveAndFlush(new Account("Администратор", email, passwords.encode(password), "ADMIN"));
-        } else if (!"ADMIN".equals(existing.role())) {
+        } else {
             throw new IllegalStateException("Почта администратора уже занята. Укажите другую почту.");
         }
     }

@@ -4,20 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>История активности · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
 <body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
     <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1 th:text="${showPoints ? 'Ваши баллы' : 'Физическая активность'}"></h1>
     <section th:if="${showPoints}">
         <p class="balance"><strong th:text="${points.balance}"></strong> <span>баллов на счёте</span></p>
-        <p th:if="${points.next != null}">
+        <th:block th:replace="~{point-expiry :: warning}"></th:block>
+        <p th:if="${points.next != null and expiringSoon.isEmpty()}">
             Сгорят <strong th:text="${points.next.points}"></strong> балл(ов)
             <time th:datetime="${points.next.expiresOn}" th:text="${#temporals.format(points.next.expiresOn, 'dd.MM.yyyy')}"></time>.
         </p>
     </section>
-    <form method="get" th:action="${showPoints} ? @{/points} : @{/activity}" class="filters">
+    <nav aria-label="Быстрые фильтры">
+        <a th:href="@{${historyPath}(from=${thisWeek},to=${today},ascending=${ascending})}">Эта неделя</a>
+        <a th:href="@{${historyPath}(from=${thisMonth},to=${today},ascending=${ascending})}">Этот месяц</a>
+        <a th:href="@{${historyPath}(from=${thisYear},to=${today},ascending=${ascending})}">Этот год</a>
+        <a th:href="@{${historyPath}(ascending=${ascending})}">За всё время</a>
+    </nav>
+    <form method="get" th:action="@{${historyPath}}" class="filters">
         <label>С даты <input name="from" type="date" th:value="${from}"></label>
         <label>По дату <input name="to" type="date" th:value="${to}"></label>
         <label>Порядок
@@ -34,7 +43,8 @@
         <tbody>
             <tr th:each="visit : ${visits}">
                 <td><time th:datetime="${visit.entryDate}" th:text="${#temporals.format(visit.entryDate, 'dd.MM.yyyy')}"></time></td>
-                <td th:text="${visit.awardedPoints < 0} ? |Скидка на абонемент ФОК «${visit.facility}»| : |Посещение ФОК «${visit.facility}»|"></td>
+                <td th:text="${visit.competition} ? |Участие в соревновании «${visit.facility}»| :
+                    (${visit.awardedPoints < 0} ? |Скидка на абонемент ФОК «${visit.facility}»| : |Посещение ФОК «${visit.facility}»|)"></td>
                 <td th:if="${showPoints}" th:text="${visit.awardedPoints > 0} ? |+${visit.awardedPoints}| : ${visit.awardedPoints}"></td>
             </tr>
         </tbody>

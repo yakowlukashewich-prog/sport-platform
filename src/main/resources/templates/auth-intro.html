@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="intro" class="auth-intro" aria-labelledby="auth-title">
+    <p class="auth-brand">Спортивная платформа</p>
+    <h1 id="auth-title">Ваш спорт<br><span>в одном месте</span></h1>
+    <p class="auth-description">Отмечайте тренировки, следите за результатами соревнований и обменивайте баллы на скидки в ФОК.</p>
+    <a class="auth-preview" th:href="@{/preview}">Посмотреть возможности <span aria-hidden="true">↗</span></a>
+</section>
+</body>
+</html>

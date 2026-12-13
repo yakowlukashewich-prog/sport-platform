@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"><body>
+<span th:fragment="avatar(id, present)" class="profile-photo">
+    <img th:if="${present}" th:src="@{/profile-photos/{id}(id=${id})}" alt="Фото профиля"
+         width="48" height="48" loading="lazy">
+    <span th:unless="${present}" class="profile-photo-placeholder" aria-label="Фото отсутствует" role="img">Фото</span>
+</span>
+</body></html>

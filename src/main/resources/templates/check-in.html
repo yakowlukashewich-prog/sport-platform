@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Подтверждение входа</title><link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body><main>
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Вход в ФОК</h1>
+    <p th:if="${notice}" role="status" th:text="${notice}"></p>
+    <form th:if="${facility}" method="post" th:action="@{/check-in/{token}(token=${token})}">
+        <p th:text="|${facility.name}. При подтверждении будет списано одно занятие.|"></p>
+        <button>Подтвердить вход</button>
+    </form>
+</main></body>
+</html>

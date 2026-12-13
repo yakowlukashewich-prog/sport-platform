@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Настраиваемые роли · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Настраиваемые роли</h1>
+    <nav><a th:href="@{/admin/users}">База пользователей</a></nav>
+    <p th:if="${notice}" th:text="${notice}" role="status"></p>
+    <form method="post" th:action="@{/admin/roles}">
+        <label>Название роли <input name="name" maxlength="100" required></label>
+        <div class="filters">
+            <label>Доступ сотрудника ФОК
+                <select name="facilityId">
+                    <option value="">Без доступа</option>
+                    <option th:each="facility : ${facilities}" th:value="${facility.id}" th:text="${facility.name}"></option>
+                </select>
+            </label>
+            <label>Доступ организатора
+                <select name="organizationId">
+                    <option value="">Без доступа</option>
+                    <option th:each="org : ${organizations}" th:value="${org.id}" th:text="${org.name}"></option>
+                </select>
+            </label>
+        </div>
+        <label class="check-option"><input name="observer" type="checkbox" value="true"> Доступ наблюдателя</label>
+        <button>Создать роль</button>
+    </form>
+    <table th:unless="${roles.isEmpty()}">
+        <thead><tr><th scope="col">Роль</th><th scope="col">ФОК</th><th scope="col">Организация</th><th scope="col">Наблюдатель</th></tr></thead>
+        <tbody><tr th:each="role : ${roles}">
+            <td th:text="${role.name}"></td>
+            <td th:text="${role.facility ?: '—'}"></td>
+            <td th:text="${role.organization ?: '—'}"></td>
+            <td th:text="${role.canObserve ? 'Да' : '—'}"></td>
+        </tr></tbody>
+    </table>
+</main></body>
+</html>

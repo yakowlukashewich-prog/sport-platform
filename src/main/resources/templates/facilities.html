@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Управление ФОК · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
     <th:block th:replace="~{map-assets :: assets}"></th:block>
 </head>
 <body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
     <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Управление ФОК</h1>
@@ -17,11 +19,23 @@
     <h2>Добавить ФОК</h2>
     <form method="post" th:action="@{/admin/facilities}" class="filters" data-location-form>
         <label>Название <input name="name" maxlength="150" required></label>
+        <label>Город <input name="city" maxlength="100"></label>
         <label>Широта <input name="latitude" type="number" step="0.000001" min="-85.051128" max="85.051128"></label>
         <label>Долгота <input name="longitude" type="number" step="0.000001" min="-180" max="180"></label>
         <button>Добавить ФОК</button>
     </form>
     <section th:unless="${#lists.isEmpty(facilities)}">
+        <h2>Указать город существующего ФОК</h2>
+        <form method="post" th:action="@{/admin/facilities/city}" class="filters">
+            <label>ФОК
+                <select name="facilityId" required>
+                    <option th:each="facility : ${facilities}" th:value="${facility.id}"
+                            th:text="${facility.city == null} ? ${facility.name} : |${facility.name} · ${facility.city}|"></option>
+                </select>
+            </label>
+            <label>Город <input name="city" maxlength="100" required></label>
+            <button>Сохранить город</button>
+        </form>
         <h2>Указать точку существующего ФОК</h2>
         <form method="post" th:action="@{/admin/facilities/location}" class="filters" data-location-form>
             <label>ФОК

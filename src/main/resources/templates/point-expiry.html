@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="warning" th:if="${expiringSoon != null and !expiringSoon.isEmpty()}" aria-label="Срок действия баллов">
+    <p><strong>Баллы, которые скоро сгорят</strong></p>
+    <ul><li th:each="expiry : ${expiringSoon}"
+            th:text="|${#temporals.format(expiry.expiresOn, 'dd.MM.yyyy')} — баллы: ${expiry.points}|"></li></ul>
+</aside>
+</body>
+</html>

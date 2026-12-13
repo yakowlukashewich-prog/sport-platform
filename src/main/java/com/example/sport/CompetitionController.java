@@ -8,9 +8,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
@@ -22,10 +26,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 class CompetitionController {
     private static final ZoneId PLATFORM_ZONE = ZoneId.of("Europe/Minsk");
     private final AccountRepository accounts;
+    private final AccessJournal journal;
     private final Competitions competitions;
 
-    CompetitionController(AccountRepository accounts, Competitions competitions) {
+    CompetitionController(AccountRepository accounts, Competitions competitions, AccessJournal journal) {
         this.accounts = accounts;
+        this.journal = journal;
         this.competitions = competitions;
     }
 
@@ -48,12 +54,12 @@ class CompetitionController {
     }
 
     @PostMapping("/admin/organizations/staff")
-    String membership(@RequestParam long organizationId, @RequestParam String email,
+    String membership(Principal principal, @RequestParam long organizationId, @RequestParam String email,
                       @RequestParam(defaultValue = "false") boolean remove, RedirectAttributes flash) {
         Account account = findAccount(email);
         String notice = "Пользователь с такой почтой не найден.";
         if (account != null) {
-            boolean changed = competitions.changeMembership(organizationId, account.id(), remove);
+            boolean changed = journal.change(principal, account.id(), AccessJournal.Permission.ORGANIZATION, organizationId, !remove);
             notice = remove ? "Доступ организатора отозван."
                 : changed ? "Доступ организатора открыт." : "Организация не найдена.";
         }
@@ -82,18 +88,56 @@ class CompetitionController {
     @GetMapping("/organizer/competitions/new")
     String newEvent(Principal principal, Model model) {
         addFormModel(accountId(principal), model);
+        model.addAttribute("submissionToken", UUID.randomUUID());
         model.addAttribute("rows", List.of(new Entry("", "", "", "")));
         return "new-competition";
     }
 
+    @GetMapping(value = "/organizer/competitions/example.csv", produces = "text/csv;charset=UTF-8")
+    ResponseEntity<String> csvExample(Principal principal) {
+        requireOrganizations(accountId(principal));
+        return ResponseEntity.ok().header("Content-Disposition", "attachment; filename=competition-results.csv")
+            .body(CompetitionCsv.EXAMPLE);
+    }
+
+    @PostMapping("/organizer/competitions/csv")
+    String previewCsv(Principal principal, @RequestParam long organizationId, @RequestParam UUID submissionToken,
+                      @RequestParam(defaultValue = "") String sport, @RequestParam(defaultValue = "") String name,
+                      @RequestParam(defaultValue = "") String venue,
+                      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate heldOn,
+                      @RequestParam MultipartFile csv, Model model) {
+        long staff = accountId(principal);
+        if (requireOrganizations(staff).stream().noneMatch(organization -> organization.id() == organizationId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        List<Entry> rows = List.of(new Entry("", "", "", ""));
+        try {
+            rows = CompetitionCsv.read(csv);
+            List<String> errors = new ArrayList<>();
+            validateParticipants(rows, errors);
+            if (errors.isEmpty()) {
+                model.addAttribute("csvNotice", "Проверьте импортированные строки и нажмите «Опубликовать».");
+            } else {
+                model.addAttribute("csvErrors", errors);
+            }
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("error", exception.getMessage());
+        }
+        return populateForm(staff, organizationId, sport, name, venue, heldOn, rows, submissionToken, model);
+    }
+
     @PostMapping("/organizer/competitions")
     String publish(Principal principal, @RequestParam long organizationId, @RequestParam String sport,
-                   @RequestParam String name, @RequestParam String venue,
+                   @RequestParam String name, @RequestParam String venue, @RequestParam UUID submissionToken,
                    @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate heldOn,
                    @RequestParam MultiValueMap<String, String> submitted, Model model, RedirectAttributes flash) {
         long staff = accountId(principal);
         if (requireOrganizations(staff).stream().noneMatch(organization -> organization.id() == organizationId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        var existing = competitions.publishedSubmission(organizationId, staff, submissionToken);
+        if (existing.isPresent()) {
+            return published(existing.get(), true, flash);
         }
 
         var emails = submitted.getOrDefault("email", List.of());
@@ -101,7 +145,7 @@ class CompetitionController {
         var places = submitted.getOrDefault("place", List.of());
         var distinctions = submitted.getOrDefault("distinction", List.of());
         int count = emails.size();
-        if (count == 0 || count > 200 || count != values.size() || count != places.size() || count != distinctions.size()) {
+        if (count == 0 || count > CompetitionCsv.MAX_ROWS || count != values.size() || count != places.size() || count != distinctions.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Укажите от 1 до 200 строк участников.");
         }
 
@@ -113,28 +157,36 @@ class CompetitionController {
             rows.add(new Entry(emails.get(i).strip(), values.get(i).strip(), places.get(i).strip(), distinctions.get(i).strip()));
         }
 
+        List<Competitions.Submission> results;
         try {
             if (sport.isEmpty() || sport.length() > 100 || name.isEmpty() || name.length() > 150
                     || venue.length() > 150 || heldOn.isAfter(today()) || heldOn.getYear() < 1900) {
                 throw new IllegalArgumentException("Проверьте вид спорта, название, место и дату соревнования.");
             }
-            if (!competitions.publish(organizationId, staff, sport, name, venue, heldOn, validateParticipants(rows))) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-            }
+            List<String> errors = new ArrayList<>();
+            results = validateParticipants(rows, errors);
+            if (!errors.isEmpty()) throw new IllegalArgumentException(errors.getFirst());
         } catch (IllegalArgumentException exception) {
-            addFormModel(staff, model);
-            model.addAttribute("selectedOrganization", organizationId);
-            model.addAttribute("sport", sport);
-            model.addAttribute("eventName", name);
-            model.addAttribute("venue", venue);
-            model.addAttribute("heldOn", heldOn);
-            model.addAttribute("rows", rows);
             model.addAttribute("error", exception.getMessage());
-            return "new-competition";
+            return populateForm(staff, organizationId, sport, name, venue, heldOn, rows, submissionToken, model);
         }
 
-        flash.addFlashAttribute("notice", "Соревнование и результаты опубликованы.");
-        return "redirect:/organizer/competitions";
+        try {
+            long event = competitions.publish(organizationId, staff, submissionToken, sport, name, venue, heldOn,
+                    today(), results)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
+            return published(event, false, flash);
+        } catch (DuplicateKeyException exception) {
+            long event = competitions.publishedSubmission(organizationId, staff, submissionToken)
+                .orElseThrow(() -> exception);
+            return published(event, true, flash);
+        }
+    }
+
+    private String published(long event, boolean repeat, RedirectAttributes flash) {
+        flash.addFlashAttribute("notice", repeat ? "Это соревнование уже опубликовано."
+            : "Соревнование и результаты опубликованы.");
+        return "redirect:/organizer/competitions/" + event;
     }
 
     @GetMapping("/competitions")
@@ -159,7 +211,20 @@ class CompetitionController {
         return MonthlyCalendar.view(model, selected, byDay, "Календарь соревнований", "/competitions/calendar");
     }
 
-    private List<Competitions.Submission> validateParticipants(List<Entry> rows) {
+    private String populateForm(long staff, long organization, String sport, String name, String venue,
+                                LocalDate heldOn, List<Entry> rows, UUID token, Model model) {
+        addFormModel(staff, model);
+        model.addAttribute("selectedOrganization", organization);
+        model.addAttribute("sport", sport);
+        model.addAttribute("eventName", name);
+        model.addAttribute("venue", venue);
+        model.addAttribute("heldOn", heldOn);
+        model.addAttribute("rows", rows);
+        model.addAttribute("submissionToken", token);
+        return "new-competition";
+    }
+
+    private List<Competitions.Submission> validateParticipants(List<Entry> rows, List<String> errors) {
         var results = new ArrayList<Competitions.Submission>();
         var seen = new HashSet<Long>();
         for (int i = 0; i < rows.size(); i++) {
@@ -167,7 +232,8 @@ class CompetitionController {
             int number = i + 1;
             Account participant = findAccount(row.email());
             if (participant == null || !seen.add(participant.id())) {
-                throw new IllegalArgumentException("Строка " + number + ". Укажите почту зарегистрированного участника без повторов.");
+                errors.add("Строка " + number + ". Укажите почту зарегистрированного участника без повторов.");
+                continue;
             }
             int place;
             try {
@@ -176,7 +242,8 @@ class CompetitionController {
                 place = 0;
             }
             if (place < 1 || row.result().isEmpty() || row.result().length() > 150 || row.distinction().length() > 100) {
-                throw new IllegalArgumentException("Строка " + number + ". Укажите результат, положительное место и проверьте длину разряда.");
+                errors.add("Строка " + number + ". Укажите результат, положительное место и проверьте длину разряда.");
+                continue;
             }
             results.add(new Competitions.Submission(participant.id(), row.result(), place, row.distinction()));
         }
@@ -201,7 +268,7 @@ class CompetitionController {
     }
 
     private long accountId(Principal principal) {
-        return accounts.findByEmail(principal.getName()).orElseThrow().id();
+        return SecurityConfiguration.currentAccount(accounts, principal).id();
     }
 
     private LocalDate today() {

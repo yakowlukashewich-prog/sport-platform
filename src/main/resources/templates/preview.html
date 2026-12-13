@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Возможности · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <th:block th:replace="~{map-assets :: assets}"></th:block>
+    <script defer th:src="@{/preview.js}"></script>
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide preview-page">
+    <div class="preview-hero">
+        <header>Спортивная платформа</header>
+        <h1>Возможности платформы</h1>
+        <p class="preview-intro">Попробуйте шесть сценариев из личного кабинета. Нажмите действие в любом примере, чтобы увидеть результат на демонстрационных данных.</p>
+        <nav aria-label="Действия с аккаунтом">
+            <a th:href="@{/login}">Войти</a>
+            <a th:href="@{/register}">Создать аккаунт</a>
+        </nav>
+    </div>
+    <section class="preview-scenario">
+        <h2>Посещения и активность</h2>
+        <p>Анна открывает «Физическая активность» и выбирает неделю с 16 по 22 ноября. В календаре отмечены дни её тренировок.</p>
+        <div class="preview-screen">
+            <h3>Календарь активности</h3>
+            <p>16–22 ноября 2026 года</p>
+            <div class="preview-calendar" aria-label="Дни выбранной недели" role="group">
+                <span>Пн<strong>16</strong></span>
+                <span>Вт<strong>17</strong></span>
+                <span class="preview-visit-day" aria-label="Среда, 18 ноября, есть посещение">Ср<strong>18</strong></span>
+                <span>Чт<strong>19</strong></span>
+                <span>Пт<strong>20</strong></span>
+                <span class="preview-visit-day" aria-label="Суббота, 21 ноября, есть посещение">Сб<strong>21</strong></span>
+                <span>Вс<strong>22</strong></span>
+            </div>
+            <details class="preview-action">
+                <summary>Показать посещения</summary>
+                <div class="preview-result">
+                    <p>18 ноября · ФОК «Волна» · +1 балл</p>
+                    <p>21 ноября · ФОК «Волна» · +1 балл</p>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section class="preview-scenario">
+        <h2>Баллы и скидки</h2>
+        <p>У Анны 8 баллов за посещения и соревнования. В каталоге она выбирает Минск и находит скидку на абонемент в ФОК «Волна».</p>
+        <div class="preview-screen">
+            <h3>Приобретение бонусов</h3>
+            <p class="balance">Ваши баллы <strong id="preview-balance">8</strong></p>
+            <table>
+                <thead><tr><th scope="col">ФОК</th><th scope="col">Скидка</th><th scope="col">Баллы</th><th scope="col">Дней</th></tr></thead>
+                <tbody><tr><td>«Волна», Минск</td><td>10%</td><td id="preview-bonus-price">5</td><td>30</td></tr></tbody>
+            </table>
+            <button type="button" class="preview-button" id="preview-buy-bonus" disabled>Приобрести скидку</button>
+            <p class="preview-result" id="preview-bonus-result" role="status"></p>
+        </div>
+    </section>
+
+    <section class="preview-scenario">
+        <h2>Соревнования и спортивный профиль</h2>
+        <p>В разделе «Мои соревнования» Анна видит два результата по плаванию. В профиль попадает результат с лучшим занятым местом.</p>
+        <div class="preview-screen">
+            <h3>Мои соревнования</h3>
+            <table>
+                <thead><tr><th scope="col">Соревнование</th><th scope="col">Результат</th><th scope="col">Место</th></tr></thead>
+                <tbody>
+                    <tr><td>Открытый кубок по плаванию</td><td>100 м вольным стилем — 1:08,42</td><td>2</td></tr>
+                    <tr><td>Осенний старт</td><td>100 м вольным стилем — 1:10,15</td><td>4</td></tr>
+                </tbody>
+            </table>
+            <details class="preview-action">
+                <summary>Открыть спортивный профиль</summary>
+                <div class="preview-result">
+                    <h4>Анна Ковалёва</h4>
+                    <table>
+                        <thead><tr><th scope="col">Вид спорта</th><th scope="col">Результат</th><th scope="col">Разряд или звание</th></tr></thead>
+                        <tbody><tr><td>Плавание</td><td>100 м вольным стилем — 1:08,42</td><td>—</td></tr></tbody>
+                    </table>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section class="preview-scenario">
+        <h2>Кабинет сотрудника ФОК</h2>
+        <p>Сотрудник ФОК «Волна» отмечает тренировку Анны. Перед записью у неё осталось 4 занятия по абонементу.</p>
+        <div class="preview-screen">
+            <h3>Записать посещение</h3>
+            <div class="preview-fields">
+                <label>ФОК <input value="ФОК «Волна»" readonly></label>
+                <label>Почта посетителя <input type="email" value="anna@example.org" readonly></label>
+                <label>Дата посещения <input type="date" value="2026-11-21" readonly></label>
+            </div>
+            <details class="preview-action">
+                <summary>Записать посещение</summary>
+                <div class="preview-result">
+                    <p><strong>Посещение за 21 ноября записано.</strong></p>
+                    <p>Анне начислен 1 балл. По абонементу осталось 3 занятия.</p>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section class="preview-scenario">
+        <h2>Кабинет организатора</h2>
+        <p>Организатор клуба «Старт» заполняет карточку соревнования и строку результата участника в форме публикации.</p>
+        <div class="preview-screen">
+            <h3>Добавить соревнование</h3>
+            <div class="preview-fields">
+                <label>Организация <input value="Спортивный клуб «Старт»" readonly></label>
+                <label>Вид спорта <input value="Плавание" readonly></label>
+                <label>Название <input value="Открытый кубок по плаванию" readonly></label>
+                <label>Дата <input type="date" value="2026-11-22" readonly></label>
+            </div>
+            <h4>Результат участника</h4>
+            <div class="preview-fields">
+                <label>Почта <input type="email" value="anna@example.org" readonly></label>
+                <label>Результат <input value="100 м вольным стилем — 1:08,42" readonly></label>
+                <label>Место <input type="number" value="2" readonly></label>
+            </div>
+            <details class="preview-action">
+                <summary>Опубликовать протокол</summary>
+                <div class="preview-result">
+                    <p><strong>Протокол «Открытый кубок по плаванию» опубликован.</strong></p>
+                    <p>В истории Анны появилось 2-е место, а на баланс начислен 1 балл за участие.</p>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section class="preview-scenario">
+        <h2>Наблюдение и администрирование</h2>
+        <p>Администратор добавляет ФОК для учёта посещений и спортивную организацию для публикации соревнований. Наблюдателю он выдаёт доступ к спортивным профилям.</p>
+        <div class="preview-screen">
+            <h3>Управление ФОК</h3>
+            <p>Выберите точку на карте или введите координаты вручную.</p>
+            <div class="facility-map preview-map" data-facility-map="admin" aria-label="Карта выбора местоположения ФОК" hidden></div>
+            <form class="preview-fields" id="preview-facility" data-location-form>
+                <label>Название <input name="name" value="ФОК «Волна»" maxlength="150" required></label>
+                <label>Город <input name="city" value="Минск" maxlength="100"></label>
+                <label>Широта <input name="latitude" type="number" step="0.000001" min="-85.051128" max="85.051128"></label>
+                <label>Долгота <input name="longitude" type="number" step="0.000001" min="-180" max="180"></label>
+                <button class="preview-button" disabled>Добавить ФОК</button>
+            </form>
+            <p class="preview-result" id="preview-facility-result" role="status"></p>
+        </div>
+        <div class="preview-screen">
+            <h3>Спортивные организации</h3>
+            <div class="preview-fields">
+                <label>Название организации <input value="Спортивный клуб «Старт»" readonly></label>
+            </div>
+            <details class="preview-action">
+                <summary>Добавить организацию</summary>
+                <div class="preview-result"><p>Клуб «Старт» добавлен. После назначения организатор сможет публиковать соревнования клуба.</p></div>
+            </details>
+        </div>
+        <div class="preview-screen">
+            <h3>Поиск спортивных профилей</h3>
+            <div class="preview-fields">
+                <label>ФИО спортсмена <input value="Анна Ковалёва" readonly></label>
+            </div>
+            <details class="preview-action">
+                <summary>Открыть найденный профиль</summary>
+                <div class="preview-result">
+                    <p><strong>Анна Ковалёва</strong> · Плавание · 100 м вольным стилем — 1:08,42</p>
+                    <p>Открытие профиля появилось в журнале просмотров, доступном администратору.</p>
+                </div>
+            </details>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -15,35 +15,47 @@ class BonusController {
     private final AccountRepository accounts;
     private final FacilityVisits visits;
     private final DiscountBonuses bonuses;
+    private final ProfileDirectory directory;
 
-    BonusController(AccountRepository accounts, FacilityVisits visits, DiscountBonuses bonuses) {
+    BonusController(AccountRepository accounts, FacilityVisits visits, DiscountBonuses bonuses, ProfileDirectory directory) {
         this.accounts = accounts;
         this.visits = visits;
         this.bonuses = bonuses;
+        this.directory = directory;
     }
 
     @GetMapping("/bonuses")
     String bonuses(Principal principal, Model model) {
-        model.addAttribute("bonuses", bonuses.userBonuses(accountId(principal)));
+        long account = accountId(principal);
+        model.addAttribute("bonuses", bonuses.userBonuses(account));
+        model.addAttribute("subscriptions", visits.subscriptions(account));
+        model.addAttribute("assignedDiscounts", visits.assignedDiscounts(account));
         model.addAttribute("today", today());
         return "bonuses";
     }
 
     @GetMapping("/bonuses/catalog")
-    String catalog(Principal principal, Model model) {
-        model.addAttribute("offers", bonuses.catalog());
+    String catalog(Principal principal, @RequestParam(defaultValue = "") String city, Model model) {
+        String selected = city.strip();
+        model.addAttribute("offers", bonuses.catalog(selected));
+        model.addAttribute("cities", bonuses.catalogCities());
+        model.addAttribute("city", selected);
         model.addAttribute("balance", visits.points(accountId(principal), today()).balance());
         return "bonus-catalog";
     }
 
     @PostMapping("/bonuses/catalog/{offer}/buy")
-    String buy(Principal principal, @PathVariable long offer, RedirectAttributes flash) {
+    String buy(Principal principal, @PathVariable long offer, @RequestParam(defaultValue = "") String city,
+               RedirectAttributes flash) {
         String notice = switch (bonuses.buy(offer, accountId(principal), today())) {
             case PURCHASED -> "Скидка приобретена. Она доступна в разделе «Бонусы».";
             case UNAVAILABLE -> "Предложение больше недоступно.";
             case INSUFFICIENT -> "Для покупки не хватает баллов.";
         };
         flash.addFlashAttribute("notice", notice);
+        if (!city.isBlank() && city.length() <= 100) {
+            flash.addAttribute("city", city.strip());
+        }
         return "redirect:/bonuses/catalog";
     }
 
@@ -82,7 +94,8 @@ class BonusController {
     }
 
     @GetMapping("/staff/bonuses/redeem")
-    String redemption(Principal principal, @RequestParam(required = false) String email, Model model) {
+    String redemption(Principal principal, @RequestParam(required = false) String email,
+                      @RequestParam(defaultValue = "") String q, Model model) {
         long staff = accountId(principal);
         if (visits.assignedFacilities(staff).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
@@ -98,6 +111,10 @@ class BonusController {
             model.addAttribute("searched", true);
         }
         model.addAttribute("email", email);
+        model.addAttribute("query", q);
+        if (!q.isBlank()) {
+            model.addAttribute("matches", directory.search(SecurityConfiguration.normalizeEmail(q), false));
+        }
         return "redeem-bonus";
     }
 
@@ -109,7 +126,7 @@ class BonusController {
     }
 
     private long accountId(Principal principal) {
-        return accounts.findByEmail(principal.getName()).orElseThrow().id();
+        return SecurityConfiguration.currentAccount(accounts, principal).id();
     }
 
     private LocalDate today() {

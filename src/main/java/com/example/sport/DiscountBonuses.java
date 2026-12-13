@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class DiscountBonuses {
     private static final String OFFERS = """
-        SELECT o.id, f.id AS facility_id, f.name AS facility, f.latitude, f.longitude,
+        SELECT o.id, f.id AS facility_id, f.name AS facility, f.latitude, f.longitude, f.city,
                o.discount_percent, o.cost, o.valid_days, o.active
         FROM bonus_offers o JOIN facilities f ON f.id = o.facility_id
         """;
@@ -22,19 +22,33 @@ class DiscountBonuses {
         """;
 
     private final JdbcClient jdbc;
+    private final PointCredits pointCredits;
 
-    DiscountBonuses(JdbcClient jdbc) {
+    DiscountBonuses(JdbcClient jdbc, PointCredits pointCredits) {
         this.jdbc = jdbc;
+        this.pointCredits = pointCredits;
     }
 
-    List<Offer> catalog() {
-        return jdbc.sql(OFFERS + " WHERE o.active ORDER BY f.name, o.cost, o.id")
-            .query(Offer.class).list();
+    List<Offer> catalog(String city) {
+        return jdbc.sql(OFFERS + """
+             WHERE o.active AND (:city = '' OR LOWER(f.city) = LOWER(:city))
+             ORDER BY f.name, o.cost, o.id
+            """).param("city", city).query(Offer.class).list();
+    }
+
+    List<String> catalogCities() {
+        return jdbc.sql("""
+                SELECT MIN(f.city) FROM facilities f
+                WHERE f.city IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM bonus_offers o WHERE o.facility_id = f.id AND o.active
+                )
+                GROUP BY LOWER(f.city) ORDER BY LOWER(f.city)
+                """).query(String.class).list();
     }
 
     List<Offer> staffOffers(long staff) {
         return jdbc.sql(OFFERS + """
-             JOIN facility_staff s ON s.facility_id = f.id
+             JOIN facility_access s ON s.facility_id = f.id
              WHERE s.account_id = :staff ORDER BY f.name, o.id DESC
             """).param("staff", staff).query(Offer.class).list();
     }
@@ -42,7 +56,7 @@ class DiscountBonuses {
     boolean create(long facility, long staff, int discount, int cost, int days) {
         return jdbc.sql("""
                 INSERT INTO bonus_offers (facility_id, discount_percent, cost, valid_days)
-                SELECT facility_id, :discount, :cost, :days FROM facility_staff
+                SELECT facility_id, :discount, :cost, :days FROM facility_access
                 WHERE facility_id = :facility AND account_id = :staff
                 """).param("facility", facility).param("staff", staff).param("discount", discount)
             .param("cost", cost).param("days", days).update() == 1;
@@ -51,7 +65,7 @@ class DiscountBonuses {
     boolean disable(long offer, long staff) {
         return jdbc.sql("""
                 UPDATE bonus_offers SET active = FALSE WHERE id = :offer AND EXISTS (
-                    SELECT 1 FROM facility_staff s
+                    SELECT 1 FROM facility_access s
                     WHERE s.facility_id = bonus_offers.facility_id AND s.account_id = :staff
                 )
                 """).param("offer", offer).param("staff", staff).update() == 1;
@@ -67,15 +81,8 @@ class DiscountBonuses {
             return PurchaseResult.UNAVAILABLE;
         }
 
-        List<Credit> credits = jdbc.sql("""
-                SELECT v.id, v.awarded_points - COALESCE(SUM(s.points), 0) AS remaining
-                FROM facility_visits v LEFT JOIN bonus_point_spends s ON s.visit_id = v.id
-                WHERE v.visitor_id = :account AND v.expires_on > :today
-                GROUP BY v.id, v.awarded_points, v.expires_on
-                HAVING v.awarded_points > COALESCE(SUM(s.points), 0)
-                ORDER BY v.expires_on, v.id
-                """).param("account", account).param("today", today).query(Credit.class).list();
-        if (credits.stream().mapToLong(Credit::remaining).sum() < offer.cost()) {
+        var credits = pointCredits.available(account, today);
+        if (credits.stream().mapToLong(PointCredits.Credit::remaining).sum() < offer.cost()) {
             return PurchaseResult.INSUFFICIENT;
         }
 
@@ -88,10 +95,9 @@ class DiscountBonuses {
         long purchase = key.getKey().longValue();
 
         int remaining = offer.cost();
-        for (Credit credit : credits) {
+        for (var credit : credits) {
             int spend = Math.min(credit.remaining(), remaining);
-            jdbc.sql("INSERT INTO bonus_point_spends (bonus_id, visit_id, points) VALUES (:bonus, :visit, :points)")
-                .param("bonus", purchase).param("visit", credit.id()).param("points", spend).update();
+            pointCredits.spend(purchase, credit.id(), spend);
             remaining -= spend;
             if (remaining == 0) {
                 break;
@@ -107,7 +113,7 @@ class DiscountBonuses {
 
     List<Bonus> redeemable(long staff, long visitor, LocalDate today) {
         return jdbc.sql(PURCHASES + """
-             JOIN facility_staff s ON s.facility_id = f.id
+             JOIN facility_access s ON s.facility_id = f.id
              WHERE s.account_id = :staff AND b.account_id = :visitor
                AND b.used_on IS NULL AND b.expires_on > :today ORDER BY b.expires_on, b.id
             """).param("staff", staff).param("visitor", visitor).param("today", today).query(Bonus.class).list();
@@ -117,7 +123,7 @@ class DiscountBonuses {
         return jdbc.sql("""
                 UPDATE purchased_bonuses SET used_on = :today
                 WHERE id = :bonus AND used_on IS NULL AND expires_on > :today AND EXISTS (
-                    SELECT 1 FROM bonus_offers o JOIN facility_staff s ON s.facility_id = o.facility_id
+                    SELECT 1 FROM bonus_offers o JOIN facility_access s ON s.facility_id = o.facility_id
                     WHERE o.id = purchased_bonuses.offer_id AND s.account_id = :staff
                 )
                 """).param("today", today).param("bonus", bonus).param("staff", staff).update() == 1;
@@ -125,9 +131,8 @@ class DiscountBonuses {
 
     enum PurchaseResult { PURCHASED, UNAVAILABLE, INSUFFICIENT }
 
-    record Offer(long id, long facilityId, String facility, BigDecimal latitude, BigDecimal longitude,
+    record Offer(long id, long facilityId, String facility, BigDecimal latitude, BigDecimal longitude, String city,
                  int discountPercent, int cost, int validDays, boolean active) {}
-    record Credit(long id, int remaining) {}
     record Bonus(long id, String facility, int discountPercent, LocalDate expiresOn, LocalDate usedOn) {
         public String status(LocalDate today) {
             if (usedOn != null) {

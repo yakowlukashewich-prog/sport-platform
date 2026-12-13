@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="20">
+    <title>Вход в ФОК</title><link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body><main>
+    <header><a th:href="@{/staff/check-in}">QR-коды входа</a></header>
+    <h1 th:text="${facility.name}"></h1>
+    <p>Отсканируйте код камерой телефона и подтвердите вход.</p>
+    <img th:src="@{/staff/check-in/{id}/qr(id=${facility.id})}" alt="QR-код для входа" width="340" height="340" style="max-width:100%;height:auto">
+</main></body>
+</html>

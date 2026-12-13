@@ -4,8 +4,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.DayOfWeek;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -22,11 +24,15 @@ class FacilityController {
     private static final BigDecimal MAX_LATITUDE = new BigDecimal("85.051128");
     private static final BigDecimal MAX_LONGITUDE = BigDecimal.valueOf(180);
     private final AccountRepository accounts;
+    private final AccessJournal journal;
     private final FacilityVisits visits;
+    private final ProfileDirectory directory;
 
-    FacilityController(AccountRepository accounts, FacilityVisits visits) {
+    FacilityController(AccessJournal journal, AccountRepository accounts, FacilityVisits visits, ProfileDirectory directory) {
         this.accounts = accounts;
+        this.journal = journal;
         this.visits = visits;
+        this.directory = directory;
     }
 
     @GetMapping("/admin/facilities")
@@ -37,19 +43,34 @@ class FacilityController {
     }
 
     @PostMapping("/admin/facilities")
-    String createFacility(@RequestParam String name, @RequestParam(required = false) BigDecimal latitude,
+    String createFacility(@RequestParam String name, @RequestParam(defaultValue = "") String city,
+                          @RequestParam(required = false) BigDecimal latitude,
                           @RequestParam(required = false) BigDecimal longitude, RedirectAttributes flash) {
         String cleaned = name.strip();
+        city = city.strip();
         String message = "Введите название ФОК длиной до 150 символов.";
         if (!cleaned.isEmpty() && cleaned.length() <= 150) {
-            if ((latitude == null && longitude == null) || validLocation(latitude, longitude)) {
-                message = visits.createFacility(cleaned, rounded(latitude), rounded(longitude))
+            if (city.length() > 100) {
+                message = "Укажите город длиной до 100 символов.";
+            } else if ((latitude == null && longitude == null) || validLocation(latitude, longitude)) {
+                message = visits.createFacility(cleaned, rounded(latitude), rounded(longitude), city.isEmpty() ? null : city)
                     ? "ФОК добавлен." : "ФОК с таким названием уже существует.";
             } else {
                 message = "Укажите допустимые широту и долготу.";
             }
         }
         flash.addFlashAttribute("notice", message);
+        return "redirect:/admin/facilities";
+    }
+
+    @PostMapping("/admin/facilities/city")
+    String setCity(@RequestParam long facilityId, @RequestParam String city, RedirectAttributes flash) {
+        String cleaned = city.strip();
+        String notice = "Укажите город длиной до 100 символов.";
+        if (!cleaned.isEmpty() && cleaned.length() <= 100) {
+            notice = visits.setCity(facilityId, cleaned) ? "Город ФОК сохранён." : "ФОК не найден.";
+        }
+        flash.addFlashAttribute("notice", notice);
         return "redirect:/admin/facilities";
     }
 
@@ -75,16 +96,16 @@ class FacilityController {
     }
 
     @PostMapping("/admin/facilities/staff")
-    String assignStaff(@RequestParam long facilityId, @RequestParam String email,
+    String assignStaff(Principal principal, @RequestParam long facilityId, @RequestParam String email,
                        @RequestParam(defaultValue = "false") boolean remove, RedirectAttributes flash) {
         Account staff = findAccount(email);
         String message = "Пользователь с такой почтой не найден.";
         if (staff != null) {
             if (remove) {
-                visits.removeStaff(facilityId, staff.id());
+                journal.change(principal, staff.id(), AccessJournal.Permission.FACILITY, facilityId, false);
                 message = "Доступ сотрудника отозван.";
             } else {
-                message = visits.assignStaff(facilityId, staff.id())
+                message = journal.change(principal, staff.id(), AccessJournal.Permission.FACILITY, facilityId, true)
                     ? "Сотруднику открыт доступ к ФОК." : "ФОК не найден.";
             }
         }
@@ -93,13 +114,19 @@ class FacilityController {
     }
 
     @GetMapping("/staff/visits")
-    String staffVisits(Principal principal, Model model) {
-        List<FacilityVisits.Facility> facilities = visits.assignedFacilities(findAccount(principal.getName()).id());
+    String staffVisits(Principal principal, Model model, @RequestParam(defaultValue = "") String q,
+                       @RequestParam(defaultValue = "") String email) {
+        List<FacilityVisits.Facility> facilities = visits.assignedFacilities(SecurityConfiguration.currentAccount(accounts, principal).id());
         if (facilities.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         model.addAttribute("facilities", facilities);
         model.addAttribute("today", LocalDate.now(PLATFORM_ZONE));
+        model.addAttribute("query", q);
+        model.addAttribute("email", email);
+        if (!q.isBlank()) {
+            model.addAttribute("matches", directory.search(SecurityConfiguration.normalizeEmail(q), false));
+        }
         return "record-visit";
     }
 
@@ -107,7 +134,7 @@ class FacilityController {
     String recordVisit(Principal principal, @RequestParam long facilityId, @RequestParam String email,
                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                        RedirectAttributes flash) {
-        long staffId = findAccount(principal.getName()).id();
+        long staffId = SecurityConfiguration.currentAccount(accounts, principal).id();
         if (visits.assignedFacilities(staffId).stream().noneMatch(facility -> facility.id() == facilityId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
@@ -129,22 +156,82 @@ class FacilityController {
         return "redirect:/staff/visits";
     }
 
+    @GetMapping("/staff/visitors")
+    String visitors(Principal principal, Model model, @RequestParam(required = false) Long facilityId,
+                    @RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "") String email) {
+        long staff = SecurityConfiguration.currentAccount(accounts, principal).id();
+        var facilities = visits.assignedFacilities(staff);
+        if (facilities.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        var selected = facilityId == null ? facilities.getFirst() : facilities.stream()
+            .filter(facility -> facility.id() == facilityId).findFirst()
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
+        LocalDate today = LocalDate.now(PLATFORM_ZONE);
+        model.addAttribute("facilities", facilities);
+        model.addAttribute("selected", selected);
+        model.addAttribute("query", q);
+        model.addAttribute("email", email);
+        model.addAttribute("today", today);
+        model.addAttribute("visitors", visits.visitors(selected.id(), staff, SecurityConfiguration.normalizeEmail(q)));
+        model.addAttribute("discounts", visits.visitorDiscounts(selected.id(), staff, today).stream()
+            .collect(Collectors.groupingBy(FacilityVisits.VisitorDiscount::accountId)));
+        return "facility-visitors";
+    }
+
+    @PostMapping("/staff/visitors/benefits")
+    String saveBenefits(Principal principal, @RequestParam long facilityId, @RequestParam String email,
+                        @RequestParam(required = false) Integer remaining, @RequestParam(required = false) Integer discount,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate expiresOn,
+                        RedirectAttributes flash) {
+        long staff = SecurityConfiguration.currentAccount(accounts, principal).id();
+        if (visits.assignedFacilities(staff).stream().noneMatch(facility -> facility.id() == facilityId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        String notice;
+        if ((remaining == null && discount == null) || (remaining != null && remaining < 0)) {
+            notice = "Укажите неотрицательный остаток занятий или скидку.";
+        } else if ((discount == null) != (expiresOn == null)
+                || (discount != null && (discount < 1 || discount > 20
+                    || !expiresOn.isAfter(LocalDate.now(PLATFORM_ZONE)) || expiresOn.getYear() > 9999))) {
+            notice = "Укажите скидку от 1 до 20% и дату окончания позже сегодняшнего дня.";
+        } else {
+            Account visitor = findAccount(email);
+            if (visitor == null) {
+                notice = "Посетитель с такой почтой не найден.";
+            } else if (visits.saveBenefits(facilityId, staff, visitor.id(), remaining, discount, expiresOn)) {
+                notice = "Абонемент и скидка обновлены в соответствии с заполненными полями.";
+            } else {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
+        }
+        flash.addAttribute("facilityId", facilityId);
+        flash.addFlashAttribute("notice", notice);
+        return "redirect:/staff/visitors";
+    }
+
     @GetMapping({"/activity", "/points"})
     String history(Principal principal, jakarta.servlet.http.HttpServletRequest request, Model model,
                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                    @RequestParam(defaultValue = "false") boolean ascending) {
-        long visitor = findAccount(principal.getName()).id();
+        long visitor = SecurityConfiguration.currentAccount(accounts, principal).id();
         LocalDate today = LocalDate.now(PLATFORM_ZONE);
         boolean showPoints = request.getServletPath().equals("/points") || request.getRequestURI().equals(request.getContextPath() + "/points");
         model.addAttribute("showPoints", showPoints);
         model.addAttribute("from", from);
         model.addAttribute("to", to);
         model.addAttribute("ascending", ascending);
+        model.addAttribute("thisWeek", today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)));
+        model.addAttribute("thisMonth", today.withDayOfMonth(1));
+        model.addAttribute("thisYear", today.withDayOfYear(1));
+        model.addAttribute("today", today);
+        model.addAttribute("historyPath", showPoints ? "/points" : "/activity");
         model.addAttribute("visits", visits.history(visitor, from == null ? LocalDate.of(1900, 1, 1) : from,
             to == null ? today : to, ascending, showPoints));
         if (showPoints) {
             model.addAttribute("points", visits.points(visitor, today));
+            model.addAttribute("expiringSoon", visits.expiringSoon(visitor, today));
         }
         return "activity";
     }
@@ -153,7 +240,7 @@ class FacilityController {
     String calendar(Principal principal, Model model,
                     @RequestParam(required = false) @DateTimeFormat(pattern = "uuuu-MM") YearMonth month) {
         YearMonth selected = MonthlyCalendar.select(month, PLATFORM_ZONE);
-        var byDay = visits.history(findAccount(principal.getName()).id(), selected.atDay(1),
+        var byDay = visits.history(SecurityConfiguration.currentAccount(accounts, principal).id(), selected.atDay(1),
                 selected.atEndOfMonth(), true, false).stream()
             .collect(Collectors.groupingBy(visit -> visit.entryDate().getDayOfMonth(),
                 Collectors.mapping(visit -> "Посещение ФОК «" + visit.facility() + "»", Collectors.joining("\n"))));

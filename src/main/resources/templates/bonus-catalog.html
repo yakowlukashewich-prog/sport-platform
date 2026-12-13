@@ -4,30 +4,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Приобретение бонусов · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
     <th:block th:unless="${#lists.isEmpty(offers)}">
         <th:block th:replace="~{map-assets :: assets}"></th:block>
     </th:block>
 </head>
 <body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
     <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Приобретение бонусов</h1>
     <p th:if="${notice}" th:text="${notice}" role="status"></p>
     <p class="balance"><strong th:text="${balance}"></strong> баллов на счёте</p>
     <nav><a th:href="@{/bonuses}">Мои бонусы</a></nav>
-    <p th:if="${#lists.isEmpty(offers)}">Доступных предложений пока нет.</p>
+    <form th:if="${!cities.isEmpty() or !city.isEmpty()}" method="get" th:action="@{/bonuses/catalog}" class="filters">
+        <label>Город
+            <select name="city">
+                <option value="">Все города</option>
+                <option th:each="option : ${cities}" th:value="${option}"
+                        th:selected="${option.equalsIgnoreCase(city)}" th:text="${option}"></option>
+            </select>
+        </label>
+        <button>Показать</button>
+    </form>
+    <p th:if="${offers.isEmpty()}" th:text="${city.isEmpty()} ? 'Доступных предложений пока нет.' : |В городе «${city}» доступных предложений пока нет.|"></p>
+    <section data-nearby-controls hidden aria-label="Поиск ФОК поблизости">
+        <div class="filters">
+            <label>Радиус поиска
+                <select data-nearby-radius>
+                    <option value="1">1 км</option><option value="3">3 км</option>
+                    <option value="5" selected>5 км</option><option value="10">10 км</option>
+                    <option value="25">25 км</option><option value="50">50 км</option>
+                </select>
+            </label>
+            <button type="button" data-nearby-center>Искать от центра карты</button>
+            <button type="button" data-nearby-location>Искать от моего местоположения</button>
+            <button type="button" data-nearby-reset hidden>Сбросить расстояние</button>
+        </div>
+        <p data-nearby-status role="status"></p>
+    </section>
     <div class="facility-map" data-facility-map="catalog" aria-label="Карта ФОК со скидками" hidden></div>
     <table th:unless="${#lists.isEmpty(offers)}">
         <thead><tr><th scope="col">ФОК</th><th scope="col">Скидка</th><th scope="col">Баллы</th><th scope="col">Дней</th><th scope="col">Покупка</th></tr></thead>
         <tbody>
             <tr th:each="offer : ${offers}" th:attr="data-offer-facility=${offer.facilityId},
                     data-latitude=${offer.latitude},data-longitude=${offer.longitude}">
-                <td th:text="${offer.facility}"></td>
+                <td>
+                    <span data-facility-name th:text="${offer.facility}"></span>
+                    <small th:if="${offer.city != null}" class="facility-city" th:text="${offer.city}"></small>
+                </td>
                 <td th:text="|${offer.discountPercent}%|"></td>
                 <td th:text="${offer.cost}"></td>
                 <td th:text="${offer.validDays}"></td>
-                <td><form method="post" th:action="@{/bonuses/catalog/{id}/buy(id=${offer.id})}"><button>Приобрести</button></form></td>
+                <td><form method="post" th:action="@{/bonuses/catalog/{id}/buy(id=${offer.id})}">
+                    <input th:if="${!city.isEmpty()}" type="hidden" name="city" th:value="${city}">
+                    <button>Приобрести</button>
+                </form></td>
             </tr>
         </tbody>
     </table>

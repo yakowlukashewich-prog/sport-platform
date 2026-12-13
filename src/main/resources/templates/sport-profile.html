@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Спортивный профиль · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <nav th:if="${observed}"><a th:href="@{/observer/athletes}">Поиск спортсмена</a></nav>
+    <h1>Спортивный профиль</h1>
+    <span th:replace="~{profile-photo :: avatar(${photoAccountId}, ${hasPhoto})}"></span>
+    <p th:text="${personName}"></p>
+    <table>
+        <thead><tr><th scope="col">Вид спорта</th><th scope="col">Результат</th><th scope="col">Разряд или звание</th></tr></thead>
+        <tbody><tr th:each="entry : ${best}">
+            <td th:text="${entry.sport}"></td><td th:text="${entry.result}"></td>
+            <td th:text="${#strings.isEmpty(entry.distinction) ? '—' : entry.distinction}"></td>
+        </tr></tbody>
+    </table>
+</main></body>
+</html>

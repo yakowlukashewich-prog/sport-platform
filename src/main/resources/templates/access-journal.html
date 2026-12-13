@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Журнал назначений</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Журнал назначений</h1>
+    <form method="get" th:action="@{/admin/access-journal}" class="filters">
+        <label>ФИО или почта пользователя <input name="q" th:value="${query}"></label>
+        <label>Право <select name="permission">
+            <option value="">Все права</option>
+            <option th:each="permission : ${permissions}" th:value="${permission.name()}"
+                    th:text="${permission.label}" th:selected="${permission == selectedPermission}"></option>
+        </select></label>
+        <button>Показать</button>
+    </form>
+    <p th:if="${changes.isEmpty()}">Назначений по этому запросу нет.</p>
+    <table th:unless="${changes.isEmpty()}">
+        <thead><tr><th>Время (Минск)</th><th>Администратор</th><th>Пользователь</th><th>Право</th><th>Действие</th></tr></thead>
+        <tbody><tr th:each="change : ${changes}">
+            <td th:text="${#temporals.format(change.changedAt.atZoneSameInstant(minsk), 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${change.administrator}"></td>
+            <td><span th:text="${change.person}"></span><br><span th:text="${change.email}"></span></td>
+            <td><span th:text="${change.permissionType.label}"></span><br>
+                <span th:if="${change.targetName != change.permissionType.label}" th:text="${change.targetName}"></span></td>
+            <td th:text="${change.granted ? 'Выдано' : 'Отозвано'}"></td>
+        </tr></tbody>
+    </table>
+    <nav>
+        <a th:if="${page > 1}" th:href="@{/admin/access-journal(page=${page - 1},q=${query},permission=${selectedPermission})}">Назад</a>
+        <a th:if="${hasNext}" th:href="@{/admin/access-journal(page=${page + 1},q=${query},permission=${selectedPermission})}">Далее</a>
+    </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Настройки · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main>
+    <header><a th:href="@{/}">Личный кабинет</a></header>
+    <h1>Настройки</h1>
+    <h2>Фото профиля</h2>
+    <span th:replace="~{profile-photo :: avatar(${photoAccountId}, ${hasPhoto})}"></span>
+    <p th:if="${photoNotice}" th:text="${photoNotice}" role="status"></p>
+    <form method="post" enctype="multipart/form-data" th:action="@{/settings/photo}">
+        <label>Фото JPEG или PNG, до 2 МБ
+            <input type="file" name="photo" accept="image/jpeg,image/png" required>
+        </label>
+        <button>Сохранить фото</button>
+    </form>
+    <form th:if="${hasPhoto}" method="post" th:action="@{/settings/photo/remove}">
+        <button>Удалить фото</button>
+    </form>
+    <p>После изменения почты или пароля войдите снова.</p>
+    <h2>Изменить почту</h2>
+    <form method="post" th:action="@{/settings/email}" th:object="${emailForm}">
+        <label>Новая почта <input type="email" th:field="*{email}" maxlength="254" autocomplete="email" required></label>
+        <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        <label>Текущий пароль <input type="password" name="currentPassword" autocomplete="current-password" required></label>
+        <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
+        <button>Сохранить почту</button>
+    </form>
+    <h2>Изменить пароль</h2>
+    <form method="post" th:action="@{/settings/password}" th:object="${passwordForm}">
+        <label>Текущий пароль <input type="password" name="currentPassword" autocomplete="current-password" required></label>
+        <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
+        <label>Новый пароль <input type="password" name="newPassword" autocomplete="new-password" minlength="8" required></label>
+        <p class="error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></p>
+        <label>Повторите новый пароль <input type="password" name="confirmation" autocomplete="new-password" required></label>
+        <p class="error" th:if="${#fields.hasErrors('confirmation')}" th:errors="*{confirmation}"></p>
+        <button>Сохранить пароль</button>
+    </form>
+    <nav aria-label="Управление сеансом">
+        <form method="post" th:action="@{/logout}"><button>Выйти из аккаунта</button></form>
+    </nav>
+</main></body>
+</html>
