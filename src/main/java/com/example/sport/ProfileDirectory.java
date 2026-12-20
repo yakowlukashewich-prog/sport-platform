@@ -23,11 +23,10 @@ class ProfileDirectory {
                        CASE WHEN :athletesOnly THEN '' ELSE a.email END AS email,
                        EXISTS (SELECT 1 FROM profile_photos p WHERE p.account_id = a.id) AS has_photo
                 FROM accounts a
-                WHERE (LOWER(a.full_name) LIKE :pattern ESCAPE '!'
-                   OR (:searchEmail AND LOWER(a.email) LIKE :pattern ESCAPE '!')) %s
+                WHERE (LOWER(a.full_name) LIKE :pattern ESCAPE '!') %s
                 ORDER BY a.full_name, a.id FETCH FIRST 100 ROWS ONLY
                 """.formatted(condition))
-            .param("athletesOnly", athletesOnly).param("searchEmail", !athletesOnly)
+            .param("athletesOnly", athletesOnly)
             .param("pattern", "%" + query.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%")
             .query(Person.class).list();
     }

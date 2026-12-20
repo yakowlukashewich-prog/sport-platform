@@ -6,22 +6,44 @@
     <title>Возможности · Спортивная платформа</title>
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" th:href="@{/preview.css}">
     <th:block th:replace="~{map-assets :: assets}"></th:block>
     <script defer th:src="@{/preview.js}"></script>
 </head>
 <body>
+<div class="preview-progress" aria-hidden="true"></div>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide preview-page">
     <div class="preview-hero">
+        <div class="preview-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
         <header>Спортивная платформа</header>
         <h1>Возможности платформы</h1>
         <p class="preview-intro">Попробуйте шесть сценариев из личного кабинета. Нажмите действие в любом примере, чтобы увидеть результат на демонстрационных данных.</p>
+        <p class="preview-badges"><span>Демо-данные</span><span>Без регистрации</span><span>Светлая и тёмная тема</span></p>
+        <dl class="preview-stats">
+            <div><dt>Сценариев</dt><dd><span data-count="6">6</span></dd></div>
+            <div><dt>Баллов у Анны</dt><dd><span data-count="8">8</span></dd></div>
+            <div><dt>Скидка за баллы</dt><dd><span data-count="10">10</span>%</dd></div>
+        </dl>
         <nav aria-label="Действия с аккаунтом">
             <a th:href="@{/login}">Войти</a>
             <a th:href="@{/register}">Создать аккаунт</a>
         </nav>
+        <p class="preview-demo" th:if="${demoEnabled}">
+            <a th:href="@{/demo}">⚡ Демо: посетитель</a>
+            <a th:href="@{/demo(role='staff')}">Сотрудник ФОК</a>
+            <a th:href="@{/demo(role='organizer')}">Организатор</a>
+        </p>
     </div>
-    <section class="preview-scenario">
+    <nav class="preview-jump" aria-label="Сценарии предпросмотра">
+        <a href="#visits">Посещения</a>
+        <a href="#points">Баллы</a>
+        <a href="#competitions">Соревнования</a>
+        <a href="#staff">Сотрудник ФОК</a>
+        <a href="#organizer">Организатор</a>
+        <a href="#admin">Администратор</a>
+    </nav>
+    <section class="preview-scenario" id="visits">
         <h2>Посещения и активность</h2>
         <p>Анна открывает «Физическая активность» и выбирает неделю с 16 по 22 ноября. В календаре отмечены дни её тренировок.</p>
         <div class="preview-screen">
@@ -46,7 +68,7 @@
         </div>
     </section>
 
-    <section class="preview-scenario">
+    <section class="preview-scenario" id="points">
         <h2>Баллы и скидки</h2>
         <p>У Анны 8 баллов за посещения и соревнования. В каталоге она выбирает Минск и находит скидку на абонемент в ФОК «Волна».</p>
         <div class="preview-screen">
@@ -61,7 +83,7 @@
         </div>
     </section>
 
-    <section class="preview-scenario">
+    <section class="preview-scenario" id="competitions">
         <h2>Соревнования и спортивный профиль</h2>
         <p>В разделе «Мои соревнования» Анна видит два результата по плаванию. В профиль попадает результат с лучшим занятым местом.</p>
         <div class="preview-screen">
@@ -69,8 +91,8 @@
             <table>
                 <thead><tr><th scope="col">Соревнование</th><th scope="col">Результат</th><th scope="col">Место</th></tr></thead>
                 <tbody>
-                    <tr><td>Открытый кубок по плаванию</td><td>100 м вольным стилем — 1:08,42</td><td>2</td></tr>
-                    <tr><td>Осенний старт</td><td>100 м вольным стилем — 1:10,15</td><td>4</td></tr>
+                <tr><td>Открытый кубок по плаванию</td><td>100 м вольным стилем — 1:08,42</td><td>2</td></tr>
+                <tr><td>Осенний старт</td><td>100 м вольным стилем — 1:10,15</td><td>4</td></tr>
                 </tbody>
             </table>
             <details class="preview-action">
@@ -86,14 +108,14 @@
         </div>
     </section>
 
-    <section class="preview-scenario">
+    <section class="preview-scenario" id="staff">
         <h2>Кабинет сотрудника ФОК</h2>
         <p>Сотрудник ФОК «Волна» отмечает тренировку Анны. Перед записью у неё осталось 4 занятия по абонементу.</p>
         <div class="preview-screen">
             <h3>Записать посещение</h3>
             <div class="preview-fields">
                 <label>ФОК <input value="ФОК «Волна»" readonly></label>
-                <label>Почта посетителя <input type="email" value="anna@example.org" readonly></label>
+                <label>ФИО посетителя <input type="text" value="Анна Иванова" readonly></label>
                 <label>Дата посещения <input type="date" value="2026-11-21" readonly></label>
             </div>
             <details class="preview-action">
@@ -106,7 +128,7 @@
         </div>
     </section>
 
-    <section class="preview-scenario">
+    <section class="preview-scenario" id="organizer">
         <h2>Кабинет организатора</h2>
         <p>Организатор клуба «Старт» заполняет карточку соревнования и строку результата участника в форме публикации.</p>
         <div class="preview-screen">
@@ -119,7 +141,7 @@
             </div>
             <h4>Результат участника</h4>
             <div class="preview-fields">
-                <label>Почта <input type="email" value="anna@example.org" readonly></label>
+                <label>ФИО <input type="text" value="Анна Иванова" readonly></label>
                 <label>Результат <input value="100 м вольным стилем — 1:08,42" readonly></label>
                 <label>Место <input type="number" value="2" readonly></label>
             </div>
@@ -133,7 +155,7 @@
         </div>
     </section>
 
-    <section class="preview-scenario">
+    <section class="preview-scenario" id="admin">
         <h2>Наблюдение и администрирование</h2>
         <p>Администратор добавляет ФОК для учёта посещений и спортивную организацию для публикации соревнований. Наблюдателю он выдаёт доступ к спортивным профилям.</p>
         <div class="preview-screen">
@@ -173,6 +195,16 @@
             </details>
         </div>
     </section>
+
+    <section class="preview-cta">
+        <h2>Понравилось? Попробуйте на своих данных</h2>
+        <p>Создайте аккаунт, чтобы отмечать тренировки, копить баллы и обменивать их на скидки в ФОК.</p>
+        <nav aria-label="Действия с аккаунтом">
+            <a th:href="@{/register}">Создать аккаунт</a>
+            <a th:href="@{/login}">Войти</a>
+        </nav>
+    </section>
 </main>
+<button type="button" class="preview-top" aria-label="Вернуться к началу страницы">↑</button>
 </body>
 </html>

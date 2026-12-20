@@ -9,6 +9,11 @@ class Account {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "telegram_id", updatable = false)
+    private Long telegramId;
+
+    Long telegramId() { return telegramId; }
+
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
@@ -45,6 +50,8 @@ class Account {
     String passwordHash() { return passwordHash; }
     String role() { return role; }
     long version() { return version; }
+
+    void linkTelegram(long telegramId) { this.telegramId = telegramId; }
 
     void changeEmail(String email) {
         this.email = email;

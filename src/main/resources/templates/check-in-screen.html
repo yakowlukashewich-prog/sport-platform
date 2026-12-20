@@ -2,13 +2,28 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="refresh" content="20">
+    <script th:src="@{/theme.js}"></script>
+    <script defer th:src="@{/check-in-live.js}"></script>
     <title>Вход в ФОК</title><link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body><main>
-    <header><a th:href="@{/staff/check-in}">QR-коды входа</a></header>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main th:data-events="@{/staff/check-in/{id}/events(id=${facility.id})}"
+            th:data-link="@{/staff/check-in/{id}/link(id=${facility.id})}"
+            th:data-recent="@{/staff/check-in/{id}/recent(id=${facility.id})}">
     <h1 th:text="${facility.name}"></h1>
     <p>Отсканируйте код камерой телефона и подтвердите вход.</p>
-    <img th:src="@{/staff/check-in/{id}/qr(id=${facility.id})}" alt="QR-код для входа" width="340" height="340" style="max-width:100%;height:auto">
+    <a id="checkin-link" target="_blank" rel="noopener">
+    <img id="checkin-qr" th:data-qr="@{/staff/check-in/{id}/qr(id=${facility.id})}" th:src="@{/staff/check-in/{id}/qr(id=${facility.id})}" alt="QR-код для входа" width="340" height="340" style="max-width:100%;height:auto">
+    </a>
+    <p id="checkin-status" role="status">Подключаемся…</p>
+    <div id="checkin-flash" role="alert" hidden>
+        <span id="checkin-flash-icon"></span>
+        <strong id="checkin-flash-name"></strong>
+        <p id="checkin-flash-message"></p>
+    </div>
+    <h2>Последние сканирования</h2>
+    <ol id="checkin-log"><li class="checkin-empty">Сканирований пока нет</li></ol>
 </main></body>
 </html>

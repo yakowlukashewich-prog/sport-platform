@@ -7,7 +7,8 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
     <header><a th:href="@{/organizer/competitions/{id}(id=${event.id})}">Протокол соревнования</a></header>

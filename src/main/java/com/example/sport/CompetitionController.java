@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -57,7 +56,7 @@ class CompetitionController {
     String membership(Principal principal, @RequestParam long organizationId, @RequestParam String email,
                       @RequestParam(defaultValue = "false") boolean remove, RedirectAttributes flash) {
         Account account = findAccount(email);
-        String notice = "Пользователь с такой почтой не найден.";
+        String notice = "Пользователь не найден или есть тёзки. Уточните ФИО и номер профиля.";
         if (account != null) {
             boolean changed = journal.change(principal, account.id(), AccessJournal.Permission.ORGANIZATION, organizationId, !remove);
             notice = remove ? "Доступ организатора отозван."
@@ -93,13 +92,6 @@ class CompetitionController {
         return "new-competition";
     }
 
-    @GetMapping(value = "/organizer/competitions/example.csv", produces = "text/csv;charset=UTF-8")
-    ResponseEntity<String> csvExample(Principal principal) {
-        requireOrganizations(accountId(principal));
-        return ResponseEntity.ok().header("Content-Disposition", "attachment; filename=competition-results.csv")
-            .body(CompetitionCsv.EXAMPLE);
-    }
-
     @PostMapping("/organizer/competitions/csv")
     String previewCsv(Principal principal, @RequestParam long organizationId, @RequestParam UUID submissionToken,
                       @RequestParam(defaultValue = "") String sport, @RequestParam(defaultValue = "") String name,
@@ -112,7 +104,12 @@ class CompetitionController {
         }
         List<Entry> rows = List.of(new Entry("", "", "", ""));
         try {
-            rows = CompetitionCsv.read(csv);
+            var protocol = CompetitionCsv.read(csv);
+            sport = protocol.sport();
+            name = protocol.name();
+            venue = protocol.venue();
+            heldOn = protocol.date();
+            rows = protocol.rows();
             List<String> errors = new ArrayList<>();
             validateParticipants(rows, errors);
             if (errors.isEmpty()) {
@@ -232,7 +229,7 @@ class CompetitionController {
             int number = i + 1;
             Account participant = findAccount(row.email());
             if (participant == null || !seen.add(participant.id())) {
-                errors.add("Строка " + number + ". Укажите почту зарегистрированного участника без повторов.");
+                errors.add("Строка " + number + ". Укажите ФИО зарегистрированного участника без повторов. Для тёзок выберите профиль из подсказок.");
                 continue;
             }
             int place;
@@ -264,7 +261,7 @@ class CompetitionController {
     }
 
     private Account findAccount(String email) {
-        return accounts.findByEmail(SecurityConfiguration.normalizeEmail(email)).orElse(null);
+        return accounts.resolveParticipant(email).orElse(null);
     }
 
     private long accountId(Principal principal) {

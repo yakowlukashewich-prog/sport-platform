@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="menu" class="dashboard-nav" aria-label="Разделы кабинета">
+    <section aria-labelledby="amateur-sections">
+        <h2 id="amateur-sections">Любитель</h2>
+        <a th:href="@{/activity}">Физическая активность</a>
+        <a th:href="@{/activity/calendar}">Календарь активности</a>
+        <a th:href="@{/points}">Ваши баллы</a>
+        <a th:href="@{/achievements}">Достижения</a>
+        <a th:href="@{/bonuses}">Бонусы</a>
+        <a th:href="@{/bonuses/catalog}">Приобретение бонусов</a>
+    </section>
+    <section th:if="${menuRoles.professional}" aria-labelledby="athlete-sections">
+        <h2 id="athlete-sections">Спортсмен</h2>
+        <a th:href="@{/competitions}">Мои соревнования</a>
+        <a th:href="@{/sport-profile}">Спортивный профиль</a>
+    </section>
+    <section th:if="${menuRoles.staff}" aria-labelledby="staff-sections">
+        <h2 id="staff-sections">Сотрудник ФОК</h2>
+        <a th:href="@{/staff/visits}">Записать посещение</a>
+        <a th:href="@{/staff/check-in}">QR-коды входа в ФОК</a>
+        <a th:href="@{/staff/visitors}">Посетители ФОК</a>
+        <a th:href="@{/staff/bonuses}">Бонусы ФОК</a>
+    </section>
+    <section th:if="${menuRoles.organizer}" aria-labelledby="organizer-sections">
+        <h2 id="organizer-sections">Организатор соревнований</h2>
+        <a th:href="@{/organizer/competitions}">Проведённые соревнования</a>
+    </section>
+    <section th:if="${menuRoles.observer}" aria-labelledby="observer-sections">
+        <h2 id="observer-sections">Наблюдатель</h2>
+        <a th:href="@{/observer/athletes}">Поиск спортсмена</a>
+    </section>
+    <section th:if="${menuRoles.administrator}" aria-labelledby="admin-sections">
+        <h2 id="admin-sections">Администратор</h2>
+        <a th:href="@{/admin/facilities}">Управление ФОК</a>
+        <a th:unless="${menuRoles.staff}" th:href="@{/staff/check-in}">QR-коды входа в ФОК</a>
+        <a th:href="@{/admin/organizations}">Спортивные организации</a>
+        <a th:href="@{/admin/users}">База пользователей</a>
+        <a th:href="@{/admin/roles}">Настраиваемые роли</a>
+        <a th:href="@{/admin/access-journal}">Журнал назначений</a>
+    </section>
+    <section aria-labelledby="account-sections">
+        <h2 id="account-sections">Аккаунт</h2>
+        <a th:href="@{/}">Личный кабинет</a>
+        <a th:href="@{/settings}">Настройки</a>
+        <a th:if="${telegramEnabled}" th:href="@{/settings/telegram}">Telegram</a>
+    </section>
+</nav>
+</body>
+</html>

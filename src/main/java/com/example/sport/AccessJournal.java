@@ -80,7 +80,7 @@ class AccessJournal {
                 JOIN accounts admin ON admin.id = c.administrator_id
                 JOIN accounts person ON person.id = c.account_id
                 WHERE (:permission = '' OR c.permission_type = :permission)
-                  AND (LOWER(person.full_name) LIKE :pattern ESCAPE '!' OR LOWER(person.email) LIKE :pattern ESCAPE '!')
+                  AND (LOWER(person.full_name) LIKE :pattern ESCAPE '!')
                 ORDER BY c.changed_at DESC, c.id DESC OFFSET :offset ROWS FETCH NEXT 51 ROWS ONLY
                 """).param("permission", permission == null ? "" : permission.name()).param("pattern", pattern)
             .param("offset", offset).query(Change.class).list();

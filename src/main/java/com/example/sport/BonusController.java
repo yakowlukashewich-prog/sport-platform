@@ -101,7 +101,7 @@ class BonusController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         if (email != null && !email.isBlank()) {
-            accounts.findByEmail(SecurityConfiguration.normalizeEmail(email)).ifPresent(visitor -> {
+            accounts.resolveParticipant(email).ifPresent(visitor -> {
                 var available = bonuses.redeemable(staff, visitor.id(), today());
                 if (!available.isEmpty()) {
                     model.addAttribute("visitorName", visitor.fullName());

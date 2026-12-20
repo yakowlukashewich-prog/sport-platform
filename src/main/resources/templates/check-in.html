@@ -2,11 +2,14 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <script th:src="@{/theme.js}"></script>
     <meta name="referrer" content="no-referrer">
     <title>Подтверждение входа</title><link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body><main>
-    <header><a th:href="@{/}">Личный кабинет</a></header>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main>
     <h1>Вход в ФОК</h1>
     <p th:if="${notice}" role="status" th:text="${notice}"></p>
     <form th:if="${facility}" method="post" th:action="@{/check-in/{token}(token=${token})}">

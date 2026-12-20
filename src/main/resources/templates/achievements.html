@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Достижения · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" th:href="@{/achievements.css}">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script defer th:src="@{/achievements.js}"></script>
+</head>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main class="wide">
+    <h1>Достижения</h1>
+    <p th:text="${personName}"></p>
+    <dl class="ach-stats">
+        <div><dt>Серия сейчас</dt><dd>🔥 <span th:text="${summary.streak}"></span> нед.</dd></div>
+        <div><dt>Рекорд серии</dt><dd>🏅 <span th:text="${summary.bestStreak}"></span> нед.</dd></div>
+        <div><dt>Посещений</dt><dd>🏊 <span th:text="${summary.totalVisits}"></span></dd></div>
+        <div><dt>Баллов сейчас</dt><dd>🪙 <span th:text="${summary.balance}"></span></dd></div>
+    </dl>
+    <section class="goal" th:if="${summary.nextGoal != null}">
+        <h2>Ближайшая цель</h2>
+        <p><span th:text="${summary.nextGoal.icon}" aria-hidden="true"></span>
+            <strong th:text="${summary.nextGoal.title}"></strong> —
+            <span th:text="${summary.nextGoal.current}"></span> из <span th:text="${summary.nextGoal.target}"></span></p>
+        <div class="goal-track"><span class="goal-progress" th:style="|width:${summary.nextGoal.percent}%|"></span></div>
+    </section>
+    <section aria-labelledby="badges-title">
+        <h2 id="badges-title">Бейджи</h2>
+        <ul class="badges">
+            <li class="badge-card" th:each="badge, stat : ${summary.badges}"
+                th:classappend="${badge.earned} ? 'is-earned' : 'is-locked'" th:style="|--n:${stat.index}|">
+                <p class="badge-icon" th:text="${badge.icon}" aria-hidden="true"></p>
+                <p class="badge-title" th:text="${badge.title}"></p>
+                <p class="badge-desc" th:text="${badge.description}"></p>
+                <div class="badge-track"><span class="badge-progress" th:style="|width:${badge.percent}%|"></span></div>
+                <p class="badge-state" th:text="${badge.earned ? 'Получено' : badge.current + ' / ' + badge.target}"></p>
+            </li>
+        </ul>
+    </section>
+    <section aria-labelledby="heatmap-title">
+        <h2 id="heatmap-title">Год активности</h2>
+        <div class="heatmap" role="img" aria-label="Календарь посещений за последний год">
+            <span th:each="cell : ${summary.heatmap}"
+                  th:classappend="|level-${cell.level}${cell.future ? ' future' : ''}|"
+                  th:title="|${cell.label}: ${cell.count} посещ.|"></span>
+        </div>
+        <p class="heatmap-legend">Меньше <span class="level-0"></span><span class="level-1"></span><span class="level-2"></span><span class="level-3"></span> Больше</p>
+    </section>
+    <section class="charts" aria-label="Графики активности">
+        <div class="chart-card"><h2>Посещения по неделям</h2><div class="chart-box"><canvas id="chart-weeks"></canvas></div></div>
+        <div class="chart-card"><h2>Начислено баллов по месяцам</h2><div class="chart-box"><canvas id="chart-months"></canvas></div></div>
+    </section>
+</main>
+<script th:inline="javascript">
+    window.ACHIEVEMENTS_DATA = {
+        weekLabels: /*[[${summary.weekLabels}]]*/ [],
+        weekCounts: /*[[${summary.weekCounts}]]*/ [],
+        monthLabels: /*[[${summary.monthLabels}]]*/ [],
+        monthPoints: /*[[${summary.monthPoints}]]*/ []
+    };
+</script>
+</body>
+</html>

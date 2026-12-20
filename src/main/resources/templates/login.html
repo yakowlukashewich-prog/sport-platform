@@ -24,6 +24,8 @@
             <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
             <button>Войти</button>
         </form>
+        <p th:if="${demoEnabled}"><a th:href="@{/demo}">⚡ Попробовать демо без регистрации</a></p>
+        <p th:if="${telegramEnabled}"><a th:href="@{/telegram/login}">✈ Войти через Telegram</a></p>
         <p class="login-links">
             <a th:href="@{/register}">Создать аккаунт</a>
         </p>

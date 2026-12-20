@@ -7,51 +7,9 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body class="dashboard">
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
-<nav class="dashboard-nav" aria-label="Разделы кабинета">
-    <section aria-labelledby="amateur-sections">
-        <h2 id="amateur-sections">Любитель</h2>
-        <a th:href="@{/activity}">Физическая активность</a>
-        <a th:href="@{/activity/calendar}">Календарь активности</a>
-        <a th:href="@{/points}">Ваши баллы</a>
-        <a th:href="@{/bonuses}">Бонусы</a>
-        <a th:href="@{/bonuses/catalog}">Приобретение бонусов</a>
-    </section>
-    <section th:if="${professional}" aria-labelledby="athlete-sections">
-        <h2 id="athlete-sections">Спортсмен</h2>
-        <a th:href="@{/competitions}">Мои соревнования</a>
-        <a th:href="@{/sport-profile}">Спортивный профиль</a>
-    </section>
-    <section th:if="${staff}" aria-labelledby="staff-sections">
-        <h2 id="staff-sections">Сотрудник ФОК</h2>
-        <a th:href="@{/staff/visits}">Записать посещение</a>
-        <a th:href="@{/staff/check-in}">QR-коды входа в ФОК</a>
-        <a th:href="@{/staff/visitors}">Посетители ФОК</a>
-        <a th:href="@{/staff/bonuses}">Бонусы ФОК</a>
-    </section>
-    <section th:if="${organizer}" aria-labelledby="organizer-sections">
-        <h2 id="organizer-sections">Организатор соревнований</h2>
-        <a th:href="@{/organizer/competitions}">Проведённые соревнования</a>
-    </section>
-    <section th:if="${observer}" aria-labelledby="observer-sections">
-        <h2 id="observer-sections">Наблюдатель</h2>
-        <a th:href="@{/observer/athletes}">Поиск спортсмена</a>
-    </section>
-    <section th:if="${administrator}" aria-labelledby="admin-sections">
-        <h2 id="admin-sections">Администратор</h2>
-        <a th:href="@{/admin/facilities}">Управление ФОК</a>
-        <a th:unless="${staff}" th:href="@{/staff/check-in}">QR-коды входа в ФОК</a>
-        <a th:href="@{/admin/organizations}">Спортивные организации</a>
-        <a th:href="@{/admin/users}">База пользователей</a>
-        <a th:href="@{/admin/roles}">Настраиваемые роли</a>
-        <a th:href="@{/admin/access-journal}">Журнал назначений</a>
-    </section>
-    <section aria-labelledby="account-sections">
-        <h2 id="account-sections">Аккаунт</h2>
-        <a th:href="@{/settings}">Настройки</a>
-    </section>
-</nav>
 <main class="dashboard-content">
     <header>Спортивная платформа</header>
     <h1>Личный кабинет</h1>
@@ -61,11 +19,11 @@
         <div><dt>Электронная почта</dt><dd th:text="${email}"></dd></div>
         <div class="dashboard-roles">
             <dt>Роли</dt>
-            <dd th:text="${administrator ? 'Администратор' : 'Любитель'}"></dd>
-            <dd th:if="${staff}">Сотрудник ФОК</dd>
-            <dd th:if="${organizer}">Организатор соревнований</dd>
-            <dd th:if="${professional}">Профессионал</dd>
-            <dd th:if="${observer}">Наблюдатель</dd>
+            <dd th:text="${menuRoles.administrator ? 'Администратор' : 'Любитель'}"></dd>
+            <dd th:if="${menuRoles.staff}">Сотрудник ФОК</dd>
+            <dd th:if="${menuRoles.organizer}">Организатор соревнований</dd>
+            <dd th:if="${menuRoles.professional}">Профессионал</dd>
+            <dd th:if="${menuRoles.observer}">Наблюдатель</dd>
             <dd th:each="role : ${customRoles}" th:text="${role.name}"></dd>
         </div>
     </dl>

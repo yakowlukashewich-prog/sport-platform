@@ -14,6 +14,26 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 class ProfileController {
+    record Suggestion(long id, String fullName, boolean hasPhoto) {}
+
+    @GetMapping("/people/suggestions")
+    @ResponseBody
+    java.util.List<Suggestion> suggestions(Principal principal, @RequestParam String q,
+                                           @RequestParam(defaultValue = "false") boolean athletes) {
+        Account viewer = SecurityConfiguration.currentAccount(accounts, principal);
+        boolean staff = !visits.assignedFacilities(viewer.id()).isEmpty();
+        boolean admin = "ADMIN".equals(viewer.role());
+        if (athletes ? !directory.isObserver(viewer.id()) && !admin
+                : !admin && !staff && competitions.assignedOrganizations(viewer.id()).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        if (q.isBlank() || q.length() > 254) return java.util.List.of();
+        boolean observer = directory.isObserver(viewer.id());
+        return directory.search(SecurityConfiguration.normalizeEmail(q), athletes).stream().limit(8)
+            .map(p -> new Suggestion(p.id(), p.fullName(), p.hasPhoto() &&
+                (admin || staff || viewer.id() == p.id() || (observer && (athletes || competitions.hasResults(p.id())))))).toList();
+    }
+
     private static final int LOG_PAGE_SIZE = 25;
     private static final DateTimeFormatter LOG_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
         .withZone(ZoneId.of("Europe/Minsk"));

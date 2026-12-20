@@ -6,14 +6,15 @@
     <title>Журнал назначений</title>
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
+    <script defer th:src="@{/people.js}"></script>
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Журнал назначений</h1>
     <form method="get" th:action="@{/admin/access-journal}" class="filters">
-        <label>ФИО или почта пользователя <input name="q" th:value="${query}"></label>
+        <label>ФИО пользователя <input name="q" data-person th:value="${query}"></label>
         <label>Право <select name="permission">
             <option value="">Все права</option>
             <option th:each="permission : ${permissions}" th:value="${permission.name()}"

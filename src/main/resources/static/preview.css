@@ -1,0 +1,275 @@
+/* Оформление страницы предпросмотра (/preview).
+   Подключается после style.css и использует его переменные,
+   поэтому светлая и тёмная темы работают автоматически. */
+
+/* Полоса прогресса чтения */
+.preview-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--gradient);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    z-index: 40;
+    pointer-events: none;
+}
+
+/* Липкая навигация по сценариям */
+.preview-jump {
+    position: sticky;
+    top: .6rem;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin: 0 0 2rem;
+    padding: .45rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+}
+.preview-jump a {
+    padding: .4rem .85rem;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.preview-jump a:hover { color: var(--link); background: var(--panel); }
+.preview-jump a[aria-current="true"] {
+    background: linear-gradient(135deg, var(--action), var(--action-end));
+    color: #fff;
+}
+.preview-scenario { scroll-margin-top: 5.2rem; }
+
+/* Герой: светящиеся пятна, градиентный заголовок, бейджи, счётчики */
+.preview-hero { position: relative; overflow: hidden; isolation: isolate; }
+.preview-hero > :not(.preview-orbs) { position: relative; z-index: 1; }
+.preview-orbs { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.preview-orbs i { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .5; }
+.preview-orbs i:nth-child(1) { width: 22rem; height: 22rem; top: -9rem; left: -7rem; background: #1f8a5f; }
+.preview-orbs i:nth-child(2) { width: 18rem; height: 18rem; right: -6rem; bottom: -8rem; background: #16607a; }
+.preview-orbs i:nth-child(3) { width: 12rem; height: 12rem; top: 18%; right: 28%; background: #3fae6e; opacity: .3; }
+.preview-hero h1 {
+    width: fit-content;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.preview-badges { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+.preview-badges span {
+    padding: .3rem .75rem;
+    border: 1px solid #598f7a;
+    border-radius: 999px;
+    background: #b2f2d414;
+    color: #b5f7d2;
+    font-size: .8rem;
+    font-weight: 650;
+}
+.preview-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: .75rem;
+    margin: 1.5rem 0 0;
+}
+.preview-stats > div { padding: .8rem 1rem; border: 1px solid #598f7a66; border-radius: .8rem; background: #ffffff0d; }
+.preview-stats dt { color: #c9e2d8; font-size: .8rem; }
+.preview-stats dd { margin: 0; color: #fff; font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+
+/* Кнопки-призывы в герое и финальном блоке */
+.preview-hero nav, .preview-cta nav { gap: .75rem; margin: 1.5rem 0 0; }
+.preview-hero nav a, .preview-cta nav a {
+    padding: .7rem 1.35rem;
+    border: 1px solid transparent;
+    border-radius: .7rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.preview-hero nav a:first-child, .preview-cta nav a:first-child {
+    background: linear-gradient(135deg, #61e5a3, #3ecf8e);
+    color: #06281c;
+    box-shadow: 0 10px 26px #61e5a340;
+}
+.preview-hero nav a:last-child, .preview-cta nav a:last-child { border-color: #598f7a; color: #b5f7d2; }
+
+/* Нумерация сценариев через CSS-счётчик */
+.preview-page { counter-reset: scenario; }
+.preview-scenario > h2 { display: flex; align-items: center; gap: .65rem; }
+.preview-scenario > h2::before {
+    counter-increment: scenario;
+    content: counter(scenario, decimal-leading-zero);
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: .6rem;
+    background: var(--gradient);
+    color: #06281c;
+    font-size: .85rem;
+    font-weight: 800;
+}
+
+/* Карточки экранов: градиентная кромка сверху */
+.preview-screen { position: relative; }
+.preview-screen::before {
+    content: "";
+    position: absolute;
+    inset: -3px -1px auto -1px;
+    height: 3px;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--gradient);
+}
+tbody tr:hover { background: color-mix(in srgb, var(--glow) 45%, transparent); }
+
+/* Календарь: пульсирующая точка на днях посещений */
+.preview-calendar span { position: relative; }
+.preview-visit-day::after {
+    content: "";
+    position: absolute;
+    top: .3rem;
+    right: .3rem;
+    width: .4rem;
+    height: .4rem;
+    border-radius: 50%;
+    background: #3ecf8e;
+}
+
+/* Раскрывающиеся действия: шеврон вместо маркера */
+.preview-action summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    list-style: none;
+    background: linear-gradient(135deg, var(--action), var(--action-end));
+}
+.preview-action summary::-webkit-details-marker { display: none; }
+.preview-action summary::after { content: "▾"; font-size: .8em; }
+.preview-action[open] summary::after { transform: rotate(180deg); }
+.preview-action .preview-result { box-sizing: border-box; }
+
+/* Баланс, результаты, конфетти */
+.balance strong { display: inline-block; }
+.preview-button.is-success { background: linear-gradient(135deg, #2fbf7f, #1d9e63); border-color: transparent; }
+.preview-button.is-success::before { content: "✓ "; }
+.preview-result.is-error {
+    color: var(--error);
+    border-left-color: var(--error);
+    background: color-mix(in srgb, var(--error) 8%, var(--result-bg));
+}
+.preview-confetti { position: absolute; z-index: 5; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; }
+
+/* Финальный призыв */
+.preview-cta {
+    margin-top: 2.5rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    border-radius: 1.1rem;
+    background: var(--feature-bg);
+    color: #f1fbf6;
+    text-align: center;
+}
+.preview-cta h2 { margin: 0 0 .5rem; font-size: clamp(1.5rem, 3.5vw, 2.2rem); letter-spacing: -.03em; }
+.preview-cta p { margin: 0 auto; max-width: 52ch; color: #c9e2d8; }
+.preview-cta nav { justify-content: center; }
+
+/* Кнопка «наверх» */
+.preview-top {
+    position: fixed;
+    right: clamp(1rem, 3vw, 2rem);
+    bottom: 1.25rem;
+    z-index: 35;
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.15rem;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    box-shadow: var(--shadow);
+}
+.preview-top.is-visible { visibility: visible; opacity: 1; transform: none; }
+
+@media (max-width: 42rem) {
+    .preview-jump { flex-wrap: nowrap; overflow-x: auto; border-radius: 1rem; scrollbar-width: none; }
+    .preview-jump::-webkit-scrollbar { display: none; }
+}
+
+/* ===== Анимации: всё отключается при prefers-reduced-motion ===== */
+@keyframes rise-in { from { opacity: 0; transform: translateY(22px); } }
+@keyframes orb-float { to { transform: translate3d(3rem, 2rem, 0) scale(1.18); } }
+@keyframes day-pop { from { opacity: 0; transform: scale(.55); } }
+@keyframes dot-pulse { 0%, 100% { box-shadow: 0 0 0 0 #3ecf8e66; } 50% { box-shadow: 0 0 0 .35rem #3ecf8e00; } }
+@keyframes result-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes balance-bump { 30% { transform: scale(1.35); color: var(--link); } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+
+    .preview-orbs i { animation: orb-float 16s ease-in-out infinite alternate; }
+    .preview-orbs i:nth-child(2) { animation-duration: 21s; animation-delay: -7s; }
+    .preview-orbs i:nth-child(3) { animation-duration: 13s; animation-delay: -4s; }
+
+    .preview-hero > :not(.preview-orbs) { animation: rise-in .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .preview-hero > :nth-child(3) { animation-delay: .07s; }
+    .preview-hero > :nth-child(4) { animation-delay: .14s; }
+    .preview-hero > :nth-child(5) { animation-delay: .21s; }
+    .preview-hero > :nth-child(6) { animation-delay: .28s; }
+    .preview-hero > :nth-child(7) { animation-delay: .35s; }
+
+    .preview-hero nav a, .preview-cta nav a { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+    .preview-hero nav a:hover, .preview-cta nav a:hover { transform: translateY(-2px); }
+
+    /* Появление при скролле: класс reveal-ready добавляет JS, без JS контент виден */
+    .reveal-ready .preview-scenario, .reveal-ready .preview-cta { opacity: 0; transform: translateY(28px); }
+    .reveal-ready .is-revealed { opacity: 1; transform: none; transition: opacity .65s ease, transform .65s cubic-bezier(.2, .7, .2, 1); }
+
+    .is-revealed .preview-calendar span { animation: day-pop .5s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+    .is-revealed .preview-calendar span:nth-child(2) { animation-delay: .05s; }
+    .is-revealed .preview-calendar span:nth-child(3) { animation-delay: .1s; }
+    .is-revealed .preview-calendar span:nth-child(4) { animation-delay: .15s; }
+    .is-revealed .preview-calendar span:nth-child(5) { animation-delay: .2s; }
+    .is-revealed .preview-calendar span:nth-child(6) { animation-delay: .25s; }
+    .is-revealed .preview-calendar span:nth-child(7) { animation-delay: .3s; }
+    .preview-visit-day::after { animation: dot-pulse 2.2s ease-in-out infinite; }
+
+    .is-revealed tbody tr { animation: rise-in .5s ease backwards; }
+    .is-revealed tbody tr:nth-child(2) { animation-delay: .1s; }
+    .is-revealed tbody tr:nth-child(3) { animation-delay: .18s; }
+    tbody tr { transition: background-color .15s ease; }
+
+    .preview-screen { transition: transform .25s ease, box-shadow .25s ease; }
+    .preview-screen:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+    .preview-action summary::after { transition: transform .25s ease; }
+    .preview-result.is-visible { animation: result-in .45s cubic-bezier(.2, .7, .2, 1); }
+    .balance strong.bump { animation: balance-bump .6s cubic-bezier(.34, 1.56, .64, 1); }
+    .shake { animation: shake .4s ease; }
+    .preview-top { transition: opacity .25s ease, transform .25s ease, visibility .25s; }
+}
+/* Демо-кнопки */
+.preview-demo { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.25rem 0 0; }
+.preview-demo a {
+    padding: .55rem .95rem;
+    border: 1px solid #598f7a;
+    border-radius: .7rem;
+    background: #b2f2d40d;
+    color: #b5f7d2;
+    font-weight: 650;
+    text-decoration: none;
+}
+.preview-demo a:first-child { background: #1b4b3b; border-color: #61e5a3; color: #d9fbe8; }
+@media (prefers-reduced-motion: no-preference) {
+    .preview-hero > :nth-child(8) { animation-delay: .42s; }
+    .preview-demo a { transition: background-color .2s ease, transform .2s ease; }
+    .preview-demo a:hover { transform: translateY(-2px); background: #1b4b3b; }
+}

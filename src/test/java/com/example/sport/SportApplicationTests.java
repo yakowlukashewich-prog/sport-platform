@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {"SPORT_ADMIN_EMAIL=admin@example.org", "SPORT_ADMIN_PASSWORD=Integration-Only-42"})
+@SpringBootTest(properties = {"sport.public-url=https://sport.example///", "SPORT_ADMIN_EMAIL=admin@example.org", "SPORT_ADMIN_PASSWORD=Integration-Only-42"})
 @AutoConfigureMockMvc
 class SportApplicationTests {
 
@@ -87,6 +87,19 @@ class SportApplicationTests {
             .andExpect(content().string(containsString("Вход разрешён")));
         mvc.perform(post("/check-in/{token}", token).with(signedIn).with(csrf()))
             .andExpect(content().string(containsString("Вход уже зарегистрирован")));
+        var admin = user("admin@example.org").roles("ADMIN");
+        mvc.perform(get("/staff/check-in/{id}", facility).with(admin))
+            .andExpect(content().string(containsString("src=\"/theme.js\"")))
+            .andExpect(content().string(containsString("class=\"theme-switch\"")))
+            .andExpect(content().string(containsString("data-recent")));
+        mvc.perform(get("/staff/check-in/{id}/link", facility).with(admin))
+            .andExpect(content().string(containsString("https://sport.example/check-in/")));
+        mvc.perform(get("/staff/check-in/{id}/recent", facility).with(signedIn))
+            .andExpect(status().isForbidden());
+        mvc.perform(get("/staff/check-in/{id}/recent", facility).with(admin))
+            .andExpect(content().string(containsString("admitted")))
+            .andExpect(content().string(containsString("duplicate")))
+            .andExpect(content().string(containsString("denied")));
         assertEquals(0, visits.subscriptions(visitor).getFirst().remainingVisits());
         LocalDate today = LocalDate.now(ZoneId.of("Europe/Minsk"));
         assertEquals(1, visits.points(visitor, today).balance());
@@ -277,25 +290,29 @@ class SportApplicationTests {
             .andExpect(content().string(containsString("/facility-map.js")));
         mvc.perform(get("/staff/visits").with(staff))
             .andExpect(content().string(containsString("Бассейн")));
+        mvc.perform(get("/people/suggestions").with(staff).param("q", "посет"))
+            .andExpect(status().isOk()).andExpect(content().string(containsString("Посетитель")));
+        mvc.perform(get("/people/suggestions").with(staff).param("q", visitorEmail))
+            .andExpect(content().string("[]"));
         mvc.perform(get("/staff/visits").with(staff).param("q", "посетитель"))
             .andExpect(content().string(containsString(visitorEmail)));
-        mvc.perform(get("/staff/visits").with(staff).param("email", visitorEmail))
-            .andExpect(content().string(containsString("value=\"" + visitorEmail + "\"")));
+        mvc.perform(get("/staff/visits").with(staff).param("email", "Посетитель"))
+            .andExpect(content().string(containsString("value=\"" + "Посетитель" + "\"")));
         mvc.perform(post("/staff/visits").with(staff).with(csrf())
-                .param("facilityId", Long.toString(stadiumId)).param("email", visitorEmail).param("date", today.toString()))
+                .param("facilityId", Long.toString(stadiumId)).param("email", "Посетитель").param("date", today.toString()))
             .andExpect(status().isForbidden());
         mvc.perform(get("/staff/visitors").with(staff).param("facilityId", Long.toString(stadiumId)))
             .andExpect(status().isForbidden());
         mvc.perform(post("/staff/visitors/benefits").with(staff).with(csrf())
-                .param("facilityId", Long.toString(stadiumId)).param("email", visitorEmail).param("remaining", "2"))
+                .param("facilityId", Long.toString(stadiumId)).param("email", "Посетитель").param("remaining", "2"))
             .andExpect(status().isForbidden());
         mvc.perform(post("/staff/visitors/benefits").with(staff).with(csrf())
-                .param("facilityId", Long.toString(poolId)).param("email", visitorEmail).param("remaining", "2")
+                .param("facilityId", Long.toString(poolId)).param("email", "Посетитель").param("remaining", "2")
                 .param("discount", "15").param("expiresOn", today.plusDays(15).toString()))
             .andExpect(redirectedUrl("/staff/visitors?facilityId=" + poolId));
         for (int attempt = 0; attempt < 2; attempt++) {
             mvc.perform(post("/staff/visits").with(staff).with(csrf())
-                    .param("facilityId", Long.toString(poolId)).param("email", visitorEmail).param("date", today.minusDays(1).toString()))
+                    .param("facilityId", Long.toString(poolId)).param("email", "Посетитель").param("date", today.minusDays(1).toString()))
                 .andExpect(redirectedUrl("/staff/visits"));
         }
         long visitorId = accounts.findByEmail(visitorEmail).orElseThrow().id();
@@ -387,7 +404,7 @@ class SportApplicationTests {
             .andExpect(content().string(org.hamcrest.Matchers.not(containsString("data-offer-facility"))));
         long bonus = bonuses.userBonuses(buyerId).getFirst().id();
         mvc.perform(get("/bonuses").with(buyer)).andExpect(content().string(containsString("Активна")));
-        mvc.perform(get("/staff/bonuses/redeem").with(staff).param("email", buyerEmail))
+        mvc.perform(get("/staff/bonuses/redeem").with(staff).param("email", "Покупатель"))
             .andExpect(content().string(containsString("Покупатель")));
         mvc.perform(get("/staff/bonuses/redeem").with(staff).param("q", "покупатель"))
             .andExpect(content().string(containsString(buyerEmail)));
@@ -432,7 +449,7 @@ class SportApplicationTests {
                 .param("organizationId", Long.toString(organization)).param("submissionToken", token.toString())
                 .param("sport", "Лёгкая атлетика").param("name", "Забег на стадионе")
                 .param("venue", "Стадион").param("heldOn", date.toString())
-                .param("email", firstEmail, secondEmail).param("result", "12,4 секунды", "13,6 секунды")
+                .param("email", "Анна Сергеева", "Олег Иванов").param("result", "12,4 секунды", "13,6 секунды")
                 .param("place", "1", "2").param("distinction", "Первый разряд", "");
         mvc.perform(submission.get().with(athlete)).andExpect(status().isForbidden());
         try (var requests = java.util.concurrent.Executors.newFixedThreadPool(2)) {

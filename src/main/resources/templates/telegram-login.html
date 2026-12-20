@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход через Telegram</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script defer th:src="@{/telegram-login.js}"></script>
+    <style>
+        .telegram-open {
+            display: inline-block;
+            padding: .8rem 1.6rem;
+            border-radius: .7rem;
+            background: linear-gradient(135deg, #2aabee, #229ed9);
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main th:data-status="@{/telegram/login/{t}/status(t=${token})}"
+      th:data-complete="@{/telegram/login/{t}/complete(t=${token})}">
+    <header><a th:href="@{/login}">Обычный вход</a></header>
+    <h1>Вход через Telegram</h1>
+    <p>1. Открой бота и нажми «Запустить». 2. Бот подтвердит вход. 3. Эта страница откроет кабинет сама.</p>
+    <p><a target="_blank" rel="noreferrer" class="telegram-open" th:href="${deepLink}">✈ Открыть бота</a></p>
+    <p id="telegram-status" role="status">Ждём подтверждения… Ссылка действует 5 минут.</p>
+    <p><a th:href="@{/telegram/login}">Получить новую ссылку</a></p>
+</main>
+</body>
+</html>

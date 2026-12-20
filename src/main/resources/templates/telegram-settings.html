@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Telegram · Спортивная платформа</title>
+    <script th:src="@{/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
+<th:block th:replace="~{theme-switch :: switch}"></th:block>
+<main>
+    <h1>Telegram</h1>
+    <p th:if="${notice}" role="status" th:text="${notice}"></p>
+    <p th:if="${linked}">Аккаунт привязан. Бот узнаёт тебя — попробуй /me.</p>
+    <p th:unless="${linked}">Аккаунт ещё не привязан. Создай ссылку и открой её в Telegram — бот свяжет аккаунт автоматически.</p>
+    <div th:if="${telegramLink}" class="preview-result">
+        <p><strong>Ссылка действует 5 минут:</strong></p>
+        <p><a th:href="${telegramLink}" target="_blank" rel="noreferrer">Открыть бота</a></p>
+        <p>Открой её в Telegram и нажми «Запустить».</p>
+    </div>
+    <form th:unless="${linked}" method="post" th:action="@{/settings/telegram/link}">
+        <button>Привязать Telegram</button>
+    </form>
+    <form th:if="${linked}" method="post" th:action="@{/settings/telegram/unlink}">
+        <button>Отвязать Telegram</button>
+    </form>
+</main>
+</body>
+</html>

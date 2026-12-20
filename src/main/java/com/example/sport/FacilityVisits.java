@@ -79,7 +79,7 @@ class FacilityVisits {
 
     List<Staff> staff() {
         return jdbc.sql("""
-                SELECT f.id AS facility_id, f.name AS facility, a.full_name, a.email
+                SELECT f.id AS facility_id, f.name AS facility, a.id AS account_id, a.full_name, a.email
                 FROM facility_staff s JOIN facilities f ON f.id = s.facility_id
                 JOIN accounts a ON a.id = s.account_id ORDER BY f.name, a.full_name, a.email
                 """).query(Staff.class).list();
@@ -195,7 +195,7 @@ class FacilityVisits {
                 LEFT JOIN visits v ON v.visitor_id = a.id
                 LEFT JOIN facility_subscriptions s ON s.facility_id = :facility AND s.account_id = a.id
                 JOIN facility_access staff ON staff.facility_id = :facility AND staff.account_id = :staff
-                WHERE LOWER(a.full_name) LIKE :pattern ESCAPE '!' OR LOWER(a.email) LIKE :pattern ESCAPE '!'
+                WHERE LOWER(a.full_name) LIKE :pattern ESCAPE '!'
                 ORDER BY a.full_name, a.id FETCH FIRST 100 ROWS ONLY
                 """).param("facility", facility).param("staff", staff)
             .param("pattern", "%" + query.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%")
@@ -294,7 +294,7 @@ class FacilityVisits {
     record VisitorDiscount(long accountId, int discountPercent, LocalDate expiresOn) {}
     record Subscription(String facility, int remainingVisits) {}
     record AssignedDiscount(String facility, int discountPercent, LocalDate expiresOn) {}
-    record Staff(long facilityId, String facility, String fullName, String email) {}
+    record Staff(long facilityId, String facility, long accountId, String fullName, String email) {}
     record Visit(LocalDate entryDate, String facility, int awardedPoints, boolean competition) {}
     record Expiry(LocalDate expiresOn, long points) {}
     record Points(long balance, Expiry next) {}

@@ -7,12 +7,11 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Настраиваемые роли</h1>
-    <nav><a th:href="@{/admin/users}">База пользователей</a></nav>
     <p th:if="${notice}" th:text="${notice}" role="status"></p>
     <form method="post" th:action="@{/admin/roles}">
         <label>Название роли <input name="name" maxlength="100" required></label>

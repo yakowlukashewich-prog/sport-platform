@@ -7,11 +7,12 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
     <th:block th:replace="~{map-assets :: assets}"></th:block>
+    <script defer th:src="@{/people.js}"></script>
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Управление ФОК</h1>
     <p th:if="${notice}" th:text="${notice}" role="status"></p>
     <p>Выберите точку на карте или введите координаты вручную.</p>
@@ -27,7 +28,9 @@
     <section th:unless="${#lists.isEmpty(facilities)}">
         <h2>Указать город существующего ФОК</h2>
         <form method="post" th:action="@{/admin/facilities/city}" class="filters">
-            <label>ФОК
+            <input type="hidden" name="facilityId" th:if="${facilities.size() == 1}" th:value="${facilities[0].id}">
+        <strong th:if="${facilities.size() == 1}" th:text="${facilities[0].name}"></strong>
+        <label th:unless="${facilities.size() == 1}">ФОК
                 <select name="facilityId" required>
                     <option th:each="facility : ${facilities}" th:value="${facility.id}"
                             th:text="${facility.city == null} ? ${facility.name} : |${facility.name} · ${facility.city}|"></option>
@@ -38,8 +41,8 @@
         </form>
         <h2>Указать точку существующего ФОК</h2>
         <form method="post" th:action="@{/admin/facilities/location}" class="filters" data-location-form>
-            <label>ФОК
-                <select name="facilityId" required data-map-facilities>
+            <label th:hidden="${facilities.size() == 1}">ФОК
+                <select name="facilityId" required data-map-facilities th:hidden="${facilities.size() == 1}">
                     <option th:each="facility : ${facilities}" th:value="${facility.id}" th:text="${facility.name}"
                             th:attr="data-latitude=${facility.latitude},data-longitude=${facility.longitude}"></option>
                 </select>
@@ -50,12 +53,14 @@
         </form>
         <h2>Назначить сотрудника</h2>
         <form method="post" th:action="@{/admin/facilities/staff}">
-            <label>ФОК
+            <input type="hidden" name="facilityId" th:if="${facilities.size() == 1}" th:value="${facilities[0].id}">
+        <strong th:if="${facilities.size() == 1}" th:text="${facilities[0].name}"></strong>
+        <label th:unless="${facilities.size() == 1}">ФОК
                 <select name="facilityId" required>
                     <option th:each="facility : ${facilities}" th:value="${facility.id}" th:text="${facility.name}"></option>
                 </select>
             </label>
-            <label>Почта сотрудника <input name="email" type="email" maxlength="254" required></label>
+            <label>ФИО сотрудника <input name="email" type="text" data-person maxlength="254" required></label>
             <button>Назначить</button>
         </form>
     </section>
@@ -70,7 +75,7 @@
                     <td>
                         <form method="post" th:action="@{/admin/facilities/staff}">
                             <input type="hidden" name="facilityId" th:value="${person.facilityId}">
-                            <input type="hidden" name="email" th:value="${person.email}">
+                            <input type="hidden" name="email" th:value="${person.fullName + ' №' + person.accountId}">
                             <input type="hidden" name="remove" value="true">
                             <button>Отозвать</button>
                         </form>

@@ -7,14 +7,13 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Журнал просмотров профилей</h1>
-    <nav>
-        <a th:href="@{/admin/users}">База пользователей</a>
-        <a th:if="${athleteId != null}" th:href="@{/admin/profile-views}">Все просмотры</a>
+    <nav th:if="${athleteId != null}">
+        <a th:href="@{/admin/profile-views}">Все просмотры</a>
     </nav>
     <p th:if="${athleteId != null}">Профиль <strong th:text="${athleteName}"></strong></p>
     <p th:if="${logs.isEmpty()}">Просмотров на этой странице нет.</p>

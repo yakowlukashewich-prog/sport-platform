@@ -32,8 +32,9 @@ class SecurityConfiguration {
     SecurityFilterChain security(HttpSecurity http, AccountRepository accounts) throws Exception {
         return http
             .authorizeHttpRequests(requests -> requests
-                .requestMatchers("/login", "/register", "/preview", "/style.css", "/error", "/favicon.ico").permitAll()
+                    .requestMatchers("/login", "/register", "/preview", "/demo", "/style.css", "/preview.css", "/error", "/favicon.ico").permitAll()
                 .requestMatchers("/facility-map.js", "/preview.js", "/theme.js").permitAll()
+                .requestMatchers("/telegram/login", "/telegram/login/**", "/telegram-login.js").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .formLogin(login -> login.loginPage("/login").usernameParameter("email"))
@@ -65,7 +66,7 @@ class SecurityConfiguration {
         return account.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
-    private static final class SignedInAccount extends User {
+    static final class SignedInAccount extends User {
         private final long accountId;
         private final long version;
 

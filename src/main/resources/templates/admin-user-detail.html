@@ -7,13 +7,12 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
-    <nav>
-        <a th:href="@{/admin/users}">База пользователей</a>
-        <a th:unless="${results.isEmpty()}" th:href="@{/admin/profile-views(athleteId=${accountId})}">Просмотры спортивного профиля</a>
+    <nav th:unless="${results.isEmpty()}">
+        <a th:href="@{/admin/profile-views(athleteId=${accountId})}">Просмотры спортивного профиля</a>
     </nav>
     <h1 th:text="${personName}"></h1>
     <span th:replace="~{profile-photo :: avatar(${photoAccountId}, ${hasPhoto})}"></span>
@@ -48,7 +47,9 @@
     <h3>Доступ к ФОК</h3>
     <form th:unless="${availableFacilities.isEmpty()}" method="post"
           th:action="@{/admin/users/{id}/facility-access(id=${accountId})}" class="filters">
-        <label>ФОК
+        <input type="hidden" name="facilityId" th:if="${availableFacilities.size() == 1}" th:value="${availableFacilities[0].id}">
+        <strong th:if="${availableFacilities.size() == 1}" th:text="${availableFacilities[0].name}"></strong>
+        <label th:unless="${availableFacilities.size() == 1}">ФОК
             <select name="facilityId" required>
                 <option th:each="facility : ${availableFacilities}" th:value="${facility.id}" th:text="${facility.name}"></option>
             </select>
@@ -70,7 +71,9 @@
     <h3>Доступ к спортивным организациям</h3>
     <form th:unless="${availableOrganizations.isEmpty()}" method="post"
           th:action="@{/admin/users/{id}/organization-access(id=${accountId})}" class="filters">
-        <label>Организация
+        <input type="hidden" name="organizationId" th:if="${availableOrganizations.size() == 1}" th:value="${availableOrganizations[0].id}">
+        <strong th:if="${availableOrganizations.size() == 1}" th:text="${availableOrganizations[0].name}"></strong>
+        <label th:unless="${availableOrganizations.size() == 1}">Организация
             <select name="organizationId" required>
                 <option th:each="org : ${availableOrganizations}" th:value="${org.id}" th:text="${org.name}"></option>
             </select>

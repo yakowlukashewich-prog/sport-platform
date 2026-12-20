@@ -7,13 +7,12 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Бонусы</h1>
     <p th:if="${notice}" th:text="${notice}" role="status"></p>
-    <nav><a th:href="@{/bonuses/catalog}">Приобретение бонусов</a></nav>
     <p th:if="${bonuses.isEmpty() and subscriptions.isEmpty() and assignedDiscounts.isEmpty()}">Бонусы отсутствуют.</p>
     <h2 th:unless="${bonuses.isEmpty()}">Скидки за баллы</h2>
     <table th:unless="${#lists.isEmpty(bonuses)}">

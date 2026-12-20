@@ -7,11 +7,12 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main>
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Настройки</h1>
+    <a th:if="${telegramEnabled}" th:href="@{/settings/telegram}">Telegram</a>
     <h2>Фото профиля</h2>
     <span th:replace="~{profile-photo :: avatar(${photoAccountId}, ${hasPhoto})}"></span>
     <p th:if="${photoNotice}" th:text="${photoNotice}" role="status"></p>

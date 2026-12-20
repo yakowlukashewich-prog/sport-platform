@@ -281,7 +281,12 @@ nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: 1.4rem; }
     outline: 2px solid white;
     outline-offset: 2px;
 }
-.dashboard-content {
+.dashboard > main {
+    min-width: 0;
+    margin-block: 0;
+    max-width: 100%;
+}
+.dashboard > .wide, .dashboard-content {
     width: 100%;
     overflow-wrap: anywhere;
 }
@@ -312,10 +317,16 @@ nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: 1.4rem; }
 }
 .dashboard-content form { justify-items: start; }
 .dashboard-content button { width: auto; padding-inline: 1.4rem; }
+@media (min-width: 58rem) {
+    .dashboard-nav { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+}
+@media (width < 58rem) {
+    .dashboard { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .dashboard-nav { max-height: 32dvh; overflow-y: auto; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+}
 @media (max-width: 42rem) {
-    .dashboard, .auth-layout { grid-template-columns: minmax(0, 1fr); }
+    .auth-layout { grid-template-columns: minmax(0, 1fr); }
     .auth-layout { gap: 1.5rem; }
-    .dashboard-nav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 }
 table { width: 100%; border-collapse: collapse; margin-block: 1rem; }
 th, td { padding: .65rem .35rem; text-align: left; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
@@ -395,3 +406,60 @@ fieldset.filters { display: grid; gap: .75rem; margin: 0 0 .75rem; border: 1px s
         transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease;
     }
 }
+
+.checkin-flash {
+    position: fixed;
+    inset: 12% 1rem auto;
+    z-index: 20;
+    max-width: 32rem;
+    margin: auto;
+    padding: 2rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 12px 48px #0004;
+    font-size: 1.3rem;
+    cursor: pointer;
+}
+.checkin-flash, #checkin-log li { border-inline-start: .4rem solid #168250; }
+.checkin-flash.denied, #checkin-log .denied { border-color: #ce3844; }
+.checkin-flash.duplicate, #checkin-log .duplicate { border-color: #3685ce; }
+#checkin-log li { padding: .5rem 1rem; margin-bottom: .5rem; }
+
+:root:not([data-theme="dark"]) .auth-page {
+    background: radial-gradient(ellipse at top left, var(--glow), transparent 70%), var(--page);
+}
+:root:not([data-theme="dark"]) .auth-intro { color: var(--text); }
+:root:not([data-theme="dark"]) .auth-description { color: var(--muted); }
+:root:not([data-theme="dark"]) :is(.auth-brand, .auth-preview, .auth-intro h1 span) {
+    background: none;
+    color: var(--header);
+    -webkit-text-fill-color: currentColor;
+}
+:root:not([data-theme="dark"]) .auth-preview:hover { background: var(--surface); }
+label[hidden], select[hidden] { display: none; }
+label:has(input[data-person]) { position: relative; }
+.people-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    width: min(22rem, 100%);
+    max-height: 15rem;
+    overflow: auto;
+    border-radius: .75rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    background: var(--surface);
+}
+.people-options button {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.people-options button:is(:hover, :focus) { background: var(--glow); }
+.people-options img { width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; }

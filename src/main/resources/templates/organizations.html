@@ -6,11 +6,12 @@
     <title>Спортивные организации · Спортивная платформа</title>
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
+    <script defer th:src="@{/people.js}"></script>
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Спортивные организации</h1>
     <p th:if="${notice}" th:text="${notice}" role="status"></p>
     <form method="post" th:action="@{/admin/organizations}" class="filters">
@@ -20,12 +21,14 @@
     <section th:unless="${#lists.isEmpty(organizations)}">
         <h2>Назначить организатора</h2>
         <form method="post" th:action="@{/admin/organizations/staff}" class="filters">
-            <label>Организация
+            <input type="hidden" name="organizationId" th:if="${organizations.size() == 1}" th:value="${organizations[0].id}">
+        <strong th:if="${organizations.size() == 1}" th:text="${organizations[0].name}"></strong>
+        <label th:unless="${organizations.size() == 1}">Организация
                 <select name="organizationId">
                     <option th:each="org : ${organizations}" th:value="${org.id}" th:text="${org.name}"></option>
                 </select>
             </label>
-            <label>Почта организатора <input type="email" name="email" maxlength="254" required></label>
+            <label>ФИО организатора <input type="text" data-person name="email" maxlength="254" required></label>
             <button>Назначить</button>
         </form>
     </section>
@@ -37,7 +40,7 @@
                 <td><span th:text="${member.fullName}"></span><br><span th:text="${member.email}"></span></td>
                 <td><form method="post" th:action="@{/admin/organizations/staff}">
                     <input type="hidden" name="organizationId" th:value="${member.organizationId}">
-                    <input type="hidden" name="email" th:value="${member.email}">
+                    <input type="hidden" name="email" th:value="${member.fullName + ' №' + member.accountId}">
                     <input type="hidden" name="remove" value="true">
                     <button>Отозвать</button>
                 </form></td>

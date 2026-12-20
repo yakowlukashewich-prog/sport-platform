@@ -62,7 +62,7 @@ class Competitions {
 
     List<Membership> memberships() {
         return jdbc.sql("""
-                SELECT o.id AS organization_id, o.name AS organization, a.full_name, a.email
+                SELECT o.id AS organization_id, o.name AS organization, a.id AS account_id, a.full_name, a.email
                 FROM organization_staff s JOIN sport_organizations o ON o.id = s.organization_id
                 JOIN accounts a ON a.id = s.account_id ORDER BY o.name, a.full_name, a.email
                 """).query(Membership.class).list();
@@ -144,7 +144,7 @@ class Competitions {
     }
 
     record Organization(long id, String name) {}
-    record Membership(long organizationId, String organization, String fullName, String email) {}
+    record Membership(long organizationId, String organization, long accountId, String fullName, String email) {}
     record Submission(long account, String result, int place, String distinction) {}
     record Event(long id, String sport, String name, String venue, LocalDate heldOn, String organization) {}
     record Participant(String fullName, String result, int place, String distinction) {}

@@ -2,13 +2,13 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org"><body>
 <section th:fragment="search(path)" aria-label="Поиск посетителя">
     <form method="get" th:action="@{${path}}" class="filters">
-        <label>ФИО посетителя <input name="q" maxlength="254" th:value="${query}" required></label>
+        <label>ФИО посетителя <input name="q" data-person maxlength="254" th:value="${query}" required></label>
         <button>Найти посетителя</button>
     </form>
     <p th:if="${matches != null and matches.isEmpty()}">Посетители не найдены.</p>
     <ul th:if="${matches != null and !matches.isEmpty()}">
         <li th:each="person : ${matches}">
-            <a class="person-card" th:href="@{${path}(email=${person.email})}">
+            <a class="person-card" th:href="@{${path}(email=${person.fullName + ' №' + person.id})}">
                 <span th:replace="~{profile-photo :: avatar(${person.id}, ${person.hasPhoto})}"></span>
                 <span><strong th:text="${person.fullName}"></strong><br><span th:text="${person.email}"></span></span>
             </a>

@@ -10,14 +10,13 @@
         <th:block th:replace="~{map-assets :: assets}"></th:block>
     </th:block>
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Приобретение бонусов</h1>
     <p th:if="${notice}" th:text="${notice}" role="status"></p>
     <p class="balance"><strong th:text="${balance}"></strong> баллов на счёте</p>
-    <nav><a th:href="@{/bonuses}">Мои бонусы</a></nav>
     <form th:if="${!cities.isEmpty() or !city.isEmpty()}" method="get" th:action="@{/bonuses/catalog}" class="filters">
         <label>Город
             <select name="city">

@@ -1,0 +1,41 @@
+/* Страница «Достижения». Использует переменные style.css, темы работают автоматически. */
+.ach-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; margin: 1.25rem 0 1.75rem; }
+.ach-stats > div { padding: .9rem 1rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--panel); }
+.ach-stats dt { color: var(--muted); font-size: .8rem; }
+.ach-stats dd { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+main h2 { margin: 1.75rem 0 .75rem; font-size: 1.15rem; letter-spacing: -.02em; color: var(--link); }
+.goal { padding: 1rem 1.25rem; border: 1px solid var(--border); border-left: .3rem solid var(--action); border-radius: .85rem; background: var(--panel); }
+.goal h2 { margin: 0 0 .4rem; }
+.goal p { margin: 0 0 .6rem; }
+.goal-track, .badge-track { height: .45rem; border-radius: 999px; background: var(--border); overflow: hidden; }
+.goal-progress, .badge-progress { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #61e5a3, #3ecf8e); }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
+.badge-card { padding: 1rem .9rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--panel); text-align: center; }
+.badge-card.is-earned { border: 1px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--gradient) border-box; }
+.badge-card.is-locked { opacity: .65; }
+.badge-card.is-locked .badge-icon { filter: grayscale(1); }
+.badge-icon { margin: 0; font-size: 2rem; line-height: 1.2; }
+.badge-title { margin: .35rem 0 .15rem; font-weight: 700; }
+.badge-desc { margin: 0 0 .6rem; color: var(--muted); font-size: .8rem; min-height: 2.2em; }
+.badge-state { margin: .45rem 0 0; font-size: .8rem; font-weight: 650; color: var(--link); }
+.heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, .8rem); grid-auto-columns: .8rem; gap: .18rem; overflow-x: auto; padding-bottom: .4rem; }
+.heatmap span, .heatmap-legend span { border-radius: .2rem; }
+.heatmap-legend { display: flex; align-items: center; gap: .25rem; color: var(--muted); font-size: .8rem; }
+.heatmap-legend span { display: inline-block; width: .8rem; height: .8rem; }
+.level-0 { background: color-mix(in srgb, var(--border) 55%, var(--surface)); }
+.level-1 { background: #9fe8c3; }
+.level-2 { background: #4fce93; }
+.level-3 { background: #149a63; }
+:root[data-theme="dark"] .level-1 { background: #1d5c40; }
+:root[data-theme="dark"] .level-2 { background: #23915f; }
+:root[data-theme="dark"] .level-3 { background: #4fe0a0; }
+.heatmap .future { visibility: hidden; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .75rem; }
+.chart-card { padding: 1rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--panel); }
+.chart-card h2 { margin: 0 0 .75rem; font-size: 1rem; }
+.chart-box { position: relative; height: 16rem; }
+@keyframes badge-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: no-preference) {
+    .goal-progress, .badge-progress { transition: width 1s cubic-bezier(.2, .7, .2, 1); }
+    .badge-card { animation: badge-in .5s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--n, 0) * 55ms); }
+}

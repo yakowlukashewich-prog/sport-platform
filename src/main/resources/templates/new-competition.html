@@ -7,13 +7,13 @@
     <script th:src="@{/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/style.css}">
     <script defer th:src="@{/competition-form.js}"></script>
+    <script defer th:src="@{/people.js}"></script>
 </head>
-<body>
+<body class="dashboard" th:with="menuRoles=${@accountNavigation.roles()}">
+<th:block th:replace="~{account-menu :: menu}"></th:block>
 <th:block th:replace="~{theme-switch :: switch}"></th:block>
 <main class="wide">
-    <header><a th:href="@{/}">Личный кабинет</a></header>
     <h1>Добавить соревнование</h1>
-    <nav><a th:href="@{/organizer/competitions}">Проведённые соревнования</a></nav>
     <p th:if="${error}" class="error" th:text="${error}" role="alert"></p>
     <p th:if="${csvNotice}" role="status" th:text="${csvNotice}"></p>
     <ul th:if="${csvErrors}" class="error">
@@ -22,7 +22,9 @@
     <form method="post" th:action="@{/organizer/competitions}">
         <input type="hidden" name="submissionToken" th:value="${submissionToken}">
         <div class="filters">
-            <label>Организация
+            <input type="hidden" name="organizationId" th:if="${organizations.size() == 1}" th:value="${organizations[0].id}">
+        <strong th:if="${organizations.size() == 1}" th:text="${organizations[0].name}"></strong>
+        <label th:unless="${organizations.size() == 1}">Организация
                 <select name="organizationId">
                     <option th:each="org : ${organizations}" th:value="${org.id}" th:text="${org.name}"
                             th:selected="${org.id == selectedOrganization}"></option>
@@ -37,7 +39,7 @@
             <th:block th:each="row : ${rows}">
             <fieldset class="filters" data-participant>
                 <legend>Участник</legend>
-                <label>Почта <input type="email" name="email" maxlength="254" th:value="${row.email}" required></label>
+                <label>ФИО <input type="text" data-person name="email" maxlength="254" th:value="${row.email}" required></label>
                 <label>Результат <input name="result" maxlength="150" th:value="${row.result}" required></label>
                 <label>Место <input type="number" name="place" min="1" max="2147483647" th:value="${row.place}" required></label>
                 <label>Разряд или звание <input name="distinction" maxlength="100" th:value="${row.distinction}"></label>
@@ -48,7 +50,7 @@
         <template id="participant-template">
             <fieldset class="filters" data-participant>
                 <legend>Участник</legend>
-                <label>Почта <input type="email" name="email" maxlength="254" required></label>
+                <label>ФИО <input type="text" data-person name="email" maxlength="254" required></label>
                 <label>Результат <input name="result" maxlength="150" required></label>
                 <label>Место <input type="number" name="place" min="1" max="2147483647" required></label>
                 <label>Разряд или звание <input name="distinction" maxlength="100"></label>
@@ -58,12 +60,27 @@
         <button type="button" data-add-participant hidden>Добавить участника</button>
         <button>Опубликовать</button>
         <fieldset class="filters">
-            <legend>Импорт участников</legend>
+            <legend>Импорт соревнования и участников</legend>
             <label>CSV-файл <input type="file" name="csv" accept=".csv,text/csv"></label>
             <button type="submit" th:formaction="@{/organizer/competitions/csv}" formenctype="multipart/form-data"
                     formnovalidate>Предпросмотр CSV</button>
-            <a th:href="@{/organizer/competitions/example.csv}">Скачать образец</a>
         </fieldset>
+        <section>
+            <h2>Пример протокола CSV</h2>
+            <p>Сохраните таблицу в UTF-8 с разделителем «;» или запятой. Первые четыре строки заполнят данные соревнования. С шестой строки добавляйте по одному участнику, до 200 человек. Разряд можно оставить пустым.</p>
+            <div style="overflow:auto"><table>
+                <thead><tr><th>№</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+                <tbody>
+                <tr><th>1</th><td>Вид спорта</td><td>Плавание</td><td></td><td></td></tr>
+                <tr><th>2</th><td>Название</td><td>Кубок города</td><td></td><td></td></tr>
+                <tr><th>3</th><td>Место проведения</td><td>Минск</td><td></td><td></td></tr>
+                <tr><th>4</th><td>Дата</td><td>15.05.2026</td><td></td><td></td></tr>
+                <tr><th>5</th><th>ФИО</th><th>результат</th><th>место</th><th>разряд/звание</th></tr>
+                <tr><th>6</th><td>Иванов Иван Иванович</td><td>00:28.14</td><td>1</td><td>КМС</td></tr>
+                <tr><th>7</th><td>Петров Пётр Павлович</td><td>00:29.30</td><td>2</td><td></td></tr>
+                </tbody>
+            </table></div>
+        </section>
     </form>
 </main>
 </body>

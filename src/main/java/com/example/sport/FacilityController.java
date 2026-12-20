@@ -99,7 +99,7 @@ class FacilityController {
     String assignStaff(Principal principal, @RequestParam long facilityId, @RequestParam String email,
                        @RequestParam(defaultValue = "false") boolean remove, RedirectAttributes flash) {
         Account staff = findAccount(email);
-        String message = "Пользователь с такой почтой не найден.";
+        String message = "Пользователь не найден или есть тёзки. Уточните ФИО и номер профиля.";
         if (staff != null) {
             if (remove) {
                 journal.change(principal, staff.id(), AccessJournal.Permission.FACILITY, facilityId, false);
@@ -144,7 +144,7 @@ class FacilityController {
         if (date.isAfter(today) || date.getYear() < 1900) {
             message = "Укажите дату посещения с 1900 года по сегодняшний день.";
         } else if (visitor == null) {
-            message = "Посетитель с такой почтой не найден.";
+            message = "Посетитель не найден или есть тёзки. Уточните ФИО и номер профиля.";
         } else {
             message = switch (visits.record(facilityId, staffId, visitor.id(), date, today)) {
                 case RECORDED -> "Посещение записано.";
@@ -198,7 +198,7 @@ class FacilityController {
         } else {
             Account visitor = findAccount(email);
             if (visitor == null) {
-                notice = "Посетитель с такой почтой не найден.";
+                notice = "Посетитель не найден или есть тёзки. Уточните ФИО и номер профиля.";
             } else if (visits.saveBenefits(facilityId, staff, visitor.id(), remaining, discount, expiresOn)) {
                 notice = "Абонемент и скидка обновлены в соответствии с заполненными полями.";
             } else {
@@ -248,6 +248,6 @@ class FacilityController {
     }
 
     private Account findAccount(String email) {
-        return accounts.findByEmail(SecurityConfiguration.normalizeEmail(email)).orElse(null);
+        return accounts.resolveParticipant(email).orElse(null);
     }
 }
